@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b1120" />
+    <meta name="robots" content="index, follow" />
+    <title>Docs · Squadron Vibe · by Teddy Gandon</title>
+    <meta
+      name="description"
+      content="Squadron Vibe documentation: install, connecting a repository, token permissions, the board, the issue overview and editor, locked issues, docs, timeline, labels, options, deep links and limits."
+      id="meta-description"
+    />
+    <link rel="canonical" href="https://teddygandon.github.io/squadron/vibe/docs/" id="meta-canonical" />
+    <link rel="icon" type="image/svg+xml" href="/squadron/mark.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Squadron" />
+    <meta property="og:url" content="https://teddygandon.github.io/squadron/vibe/docs/" />
+    <meta property="og:title" content="Squadron Vibe docs" />
+    <meta property="og:description" content="Everything about Squadron Vibe: install, tokens, the board, the issue editor, docs, timeline and options." />
+    <meta property="og:image" content="https://teddygandon.github.io/squadron/vibe-1-board.png" />
+
+    <link rel="stylesheet" href="/squadron/style.css" />
+    <style>
+      .doc-shot { margin: 1.25rem 0 0.5rem; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; line-height: 0; background: var(--glass); }
+      .doc-shot a { display: block; }
+      .doc-shot img { display: block; width: 100%; height: auto; }
+      .doc-shot a:focus-visible { outline-offset: -3px; border-radius: 0; }
+      .prose kbd { font-family: var(--mono); font-size: 0.8em; color: #fff; background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.3); border-bottom-width: 2px; padding: 0.05em 0.45em; border-radius: 6px; }
+    </style>
+  </head>
+  <body class="docs-page">
+    <div class="aurora aurora--calm" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <nav class="switch" aria-label="Squadron products">
+      <div class="switch__inner">
+        <span class="switch__mark" aria-hidden="true"><img src="/squadron/mark.svg" alt="" width="18" height="18" /></span>
+        <a href="/squadron/">Repo <small>GitHub template</small></a>
+        <a href="/squadron/vibe/" aria-current="true">Vibe <small>Desktop app</small></a>
+      </div>
+    </nav>
+
+    <div class="wrap docs">
+      <!-- ============ SIDEBAR ============ -->
+      <aside class="docs__side">
+        <a class="docs__home" href="/squadron/vibe/">
+          <span class="docs__home-back">← Back to Squadron Vibe</span>
+        </a>
+        <details class="toc" open>
+          <summary>On this page</summary>
+          <nav aria-label="Documentation">
+            <details class="toc__section" open>
+              <summary class="toc__group">Getting started</summary>
+              <a href="#introduction">Introduction</a>
+              <a href="#install">Install</a>
+              <a href="#connect">Connect a repository</a>
+              <a href="#token">Token permissions</a>
+            </details>
+            <details class="toc__section">
+              <summary class="toc__group">Using the app</summary>
+              <a href="#board">Board</a>
+              <a href="#pipeline">Pipeline strip</a>
+              <a href="#overview">Issue overview</a>
+              <a href="#editor">Issue editor</a>
+              <a href="#locked">Locked issues</a>
+              <a href="#docs-view">Docs</a>
+              <a href="#timeline">Timeline</a>
+            </details>
+            <details class="toc__section">
+              <summary class="toc__group">Reference</summary>
+              <a href="#labels">Labels</a>
+              <a href="#options">Options</a>
+              <a href="#sync">Sync</a>
+              <a href="#deep-links">Deep links</a>
+              <a href="#keyboard">Keyboard</a>
+              <a href="#security">Token and storage</a>
+              <a href="#limits">Limits</a>
+              <a href="#source">From source</a>
+              <a href="#faq">FAQ</a>
+            </details>
+          </nav>
+        </details>
+      </aside>
+
+      <!-- ============ CONTENT ============ -->
+      <main id="content" class="docs__main prose">
+        <header class="docs__head">
+          <p class="kicker">Documentation</p>
+          <h1>Squadron Vibe docs</h1>
+          <p class="docs__lead">
+            How to install Squadron Vibe, connect it to a repository that uses Squadron, and use the board, the issue
+            editor, the docs and the timeline.
+          </p>
+        </header>
+
+        <!-- Introduction -->
+        <section id="introduction">
+          <h2>Introduction</h2>
+          <p>
+            Squadron Vibe is an app to manage the issues of repositories that use <a href="/squadron/">Squadron</a>.
+            It talks to the GitHub API directly with a token you provide: there is no server, and it never pushes
+            code. The agents keep doing the work in GitHub Actions; Vibe shows you where things stand and lets you
+            write, queue and retry issues.
+          </p>
+          <div class="callout">
+            <p class="callout__title">It needs Squadron</p>
+            <p>
+              Vibe only works on a repository that uses Squadron and where <em>Actions → Squadron Setup</em> has run,
+              because it reads the <code>status:*</code> labels that setup creates. See the
+              <a href="/squadron/docs/#quick-start">Squadron quick start</a>.
+            </p>
+          </div>
+        </section>
+
+        <!-- Install -->
+        <section id="install">
+          <h2>Install</h2>
+          <p>
+            Download the Windows <code>.exe</code> from the
+            <a href="https://github.com/TeddyGandon/squadron-vibe/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a>
+            and run it. You can also <a href="#source">run it from source</a> on any platform with Node.js.
+          </p>
+        </section>
+
+        <!-- Connect -->
+        <section id="connect">
+          <h2>Connect a repository</h2>
+          <p>With no repository set up, the app opens on an onboarding screen. Add a repository with:</p>
+          <ul>
+            <li><strong>Repository</strong>: <code>owner/name</code> or its GitHub URL.</li>
+            <li><strong>GitHub token</strong>: a fine-grained token of your own for that repository. See <a href="#token">token permissions</a>.</li>
+            <li><strong>Remember on this device</strong> (optional): keeps the token after the app closes. See <a href="#security">token and storage</a>.</li>
+          </ul>
+          <p>
+            The token is checked against the repository before the repository is added. You can add several
+            repositories and switch between them with the picker in the top bar.
+          </p>
+          <h3>Next to the repository picker</h3>
+          <ul>
+            <li><strong>+</strong> adds another repository.</li>
+            <li><strong>The key button</strong> replaces the repository's token. The new token is checked first, and the current one is never shown. An expired or revoked token can also be replaced from the load error screen.</li>
+            <li><strong>−</strong> removes the repository from the app. Nothing changes on GitHub.</li>
+          </ul>
+        </section>
+
+        <!-- Token -->
+        <section id="token">
+          <h2>Token permissions</h2>
+          <p>
+            Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">fine-grained token</a>
+            limited to the repository, with these repository permissions:
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Permission</th><th>Access</th><th>Why</th></tr></thead>
+              <tbody>
+                <tr><td>Issues</td><td>Read and write</td><td>Create and edit issues, queue them, retry, close and reopen.</td></tr>
+                <tr><td>Pull requests</td><td>Read</td><td>Show the <code>squadron/issue-&lt;n&gt;</code> pull request and its Squadron comments.</td></tr>
+                <tr><td>Contents</td><td>Read</td><td>Read the docs, the commits and the model list. Read-only, so the app can't push code.</td></tr>
+                <tr><td>Actions</td><td>Read (optional)</td><td>Show the workflow runs on the pull request branch.</td></tr>
+                <tr><td>Metadata</td><td>Read</td><td>Required by GitHub for every fine-grained token.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout--warn">
+            <p class="callout__title">Never use <code>SQUADRON_GITHUB_TOKEN</code></p>
+            <p>
+              Squadron trusts comments made with that token, for example to merge. Give Vibe a separate token of your
+              own.
+            </p>
+          </div>
+          <p>
+            Labels added with your own token trigger workflows, so queueing an issue in Vibe starts Squadron exactly
+            like adding <code>status:todo</code> on github.com.
+          </p>
+        </section>
+
+        <!-- Board -->
+        <section id="board">
+          <h2>Board</h2>
+          <figure class="doc-shot">
+            <a href="/squadron/vibe-1-board.png" target="_blank" rel="noopener"><img src="/squadron/vibe-1-board.png" width="2880" height="1800" loading="lazy" alt="The board with the pipeline strip on top and the Backlog, Queued, Refinement, In Progress, Review, Testing and Done columns." /></a>
+          </figure>
+          <p>
+            One column per Squadron status, in order: <strong>Queued</strong> (<code>status:todo</code>),
+            <strong>Refinement</strong>, <strong>In Progress</strong>, <strong>Review</strong>, <strong>Testing</strong>
+            and <strong>Done</strong>. Before them, a <strong>Backlog</strong> of the open issues with no status.
+          </p>
+          <ul>
+            <li>The columns after the queue start folded. Click a column to fold or unfold it; the app remembers it.</li>
+            <li>The issue holding the pipeline has an animated border. Queued issues show their position in Squadron's queue, oldest first.</li>
+            <li>Cards show the issue type, its directives (model and cost, skip requirements check), its pull request and the current agent, and a <strong>needs answers</strong> tag when the requirements check sent it back.</li>
+            <li>
+              The Backlog can be reordered by drag and drop, or with the arrow buttons on each card. The order is kept
+              in the app only and changes nothing on GitHub. New backlog issues go last; <strong>Reset order</strong>
+              goes back to most recently updated first.
+            </li>
+          </ul>
+        </section>
+
+        <!-- Pipeline -->
+        <section id="pipeline">
+          <h2>Pipeline strip</h2>
+          <p>
+            Above the board: the issue holding the pipeline and its status, the queue in start order, and how many
+            issues need a person, either to answer the requirements check or to retry a failure.
+          </p>
+        </section>
+
+        <!-- Overview -->
+        <section id="overview">
+          <h2>Issue overview</h2>
+          <p>Click a card to open its overview. It's read-only and shows:</p>
+          <ul>
+            <li>The issue's Squadron labels and directives.</li>
+            <li>Actions: queue, remove from the queue, re-apply the label a failure comment names, close or reopen the issue.</li>
+            <li>Squadron's comments from the issue and its pull request, latest first: requirements check, reviews, tester results, failures and queue notices.</li>
+            <li>The <code>squadron/issue-&lt;n&gt;</code> pull request and the workflow runs on its branch.</li>
+            <li>The issue body and its activity: comments and label events.</li>
+          </ul>
+          <p>
+            The app shows no person (no assignee, author or actor), except the authors of commits not made by
+            Squadron in the <a href="#timeline">timeline</a>. <strong>Edit</strong> opens the editor.
+          </p>
+        </section>
+
+        <!-- Editor -->
+        <section id="editor">
+          <h2>Issue editor</h2>
+          <figure class="doc-shot">
+            <a href="/squadron/vibe-2-issue-editor.png" target="_blank" rel="noopener"><img src="/squadron/vibe-2-issue-editor.png" width="2880" height="1800" loading="lazy" alt="The issue editor: the feature form on the left, the requirements check comment and the repository docs on the right." /></a>
+          </figure>
+          <p>
+            A full-screen editor, the same for new issues and edits. It's built from Squadron's
+            <a href="/squadron/docs/#issue-forms">Feature, Technical task and Bug report forms</a>; an issue that wasn't
+            written with one of them is edited as free text.
+          </p>
+          <ul>
+            <li><strong>Left</strong>: the form.</li>
+            <li><strong>Right, on top</strong>: Squadron's comments on the issue and its pull request, newest first, so you can answer the requirements check point by point. Agents only read the issue body, so the answers go in the form.</li>
+            <li><strong>Right, below</strong>: the repository's docs, with search. <strong>Reference</strong> adds a link to the open page in the field you edited last.</li>
+          </ul>
+          <p>On a phone, the three parts become Form, Squadron and Docs tabs. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels.</p>
+        </section>
+
+        <!-- Locked -->
+        <section id="locked">
+          <h2>Locked issues</h2>
+          <p>
+            Only backlog issues, with no Squadron status, can be edited. Once an issue is queued, worked on by an agent
+            (<code>refinement</code>, <code>in-progress</code>, <code>review</code>, <code>testing</code>) or done, its
+            title, body and directives are frozen, because they are what the agents read.
+          </p>
+          <ul>
+            <li>To edit a queued issue, remove it from the queue first.</li>
+            <li>An issue sent back by the requirements check, or whose coder run failed before opening a pull request, loses its status and can be edited again.</li>
+            <li>Closing is only refused while an agent works on the issue.</li>
+            <li>The app never closes pull requests.</li>
+          </ul>
+        </section>
+
+        <!-- Docs -->
+        <section id="docs-view">
+          <h2>Docs</h2>
+          <figure class="doc-shot">
+            <a href="/squadron/vibe-3-docs.png" target="_blank" rel="noopener"><img src="/squadron/vibe-3-docs.png" width="2880" height="1800" loading="lazy" alt="The docs view: a search for units and the matching Shopping list page with highlights." /></a>
+          </figure>
+          <p>
+            The Markdown files under the repository's <code>docs/</code> folder on the default branch, with a page
+            tree, working links between pages, and a full-text search. The search ignores case and accents, and every
+            word must match. Squadron's coder updates these docs as it works, so they describe the product as it is.
+          </p>
+        </section>
+
+        <!-- Timeline -->
+        <section id="timeline">
+          <h2>Timeline</h2>
+          <figure class="doc-shot">
+            <a href="/squadron/vibe-4-timeline.png" target="_blank" rel="noopener"><img src="/squadron/vibe-4-timeline.png" width="2880" height="1800" loading="lazy" alt="The timeline: Squadron merges shown as issue cards between commits from people, grouped by day." /></a>
+          </figure>
+          <p>
+            The latest 300 commits on the default branch, grouped by day. A commit that integrates an issue through
+            Squadron, the squash merge of its <code>squadron/issue-&lt;n&gt;</code> pull request, is shown as that
+            issue with its pull request; clicking it opens the issue. Other commits show who made them. Filter by
+            <strong>All</strong>, <strong>Squadron</strong> or <strong>Other commits</strong>.
+          </p>
+        </section>
+
+        <!-- Labels -->
+        <section id="labels">
+          <h2>Labels</h2>
+          <p>The app only shows Squadron's labels, under readable names. Hover a label to see its GitHub name. Other labels aren't shown.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>GitHub label</th><th>Shown as</th></tr></thead>
+              <tbody>
+                <tr><td><span class="label label--todo">status:todo</span></td><td>Queued</td></tr>
+                <tr><td><span class="label label--progress">status:refinement</span></td><td>Refinement</td></tr>
+                <tr><td><span class="label label--progress">status:in-progress</span></td><td>In Progress</td></tr>
+                <tr><td><span class="label label--progress">status:review</span></td><td>Review</td></tr>
+                <tr><td><span class="label label--testing">status:testing</span></td><td>Testing</td></tr>
+                <tr><td><span class="label label--done">status:done</span></td><td>Done</td></tr>
+                <tr><td><span class="label label--agent">agent:*</span></td><td>Coder, Reviewer, Tester</td></tr>
+                <tr><td><span class="label label--directive">directive:skip-requirements-check</span></td><td>Skip requirements check</td></tr>
+                <tr><td><span class="label label--directive">directive:use-model-&lt;model&gt;-cost-&lt;tier&gt;</span></td><td>The model's name and cost, for example <em>Claude Sonnet 5 · high cost</em></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The list of models offered in the editor comes from the repository's <code>.github/squadron-models.txt</code>.</p>
+        </section>
+
+        <!-- Options -->
+        <section id="options">
+          <h2>Options</h2>
+          <p>The gear button, in the top bar or at the top right of the onboarding screen, opens the options:</p>
+          <ul>
+            <li><strong>Theme</strong>: Squadron (default) or Dracula. Dracula is a darker, flat take on the Dracula palette: no background art, gradients, glows, shadows or blur.</li>
+            <li><strong>Reset Squadron Vibe</strong>: after a confirmation, forgets everything the app stored (repositories and tokens, theme, folded columns, backlog order, timeline filter) and restarts on the onboarding screen. Nothing changes on GitHub.</li>
+          </ul>
+        </section>
+
+        <!-- Sync -->
+        <section id="sync">
+          <h2>Sync</h2>
+          <p>
+            The board refreshes every 30 seconds while the app is visible. It uses conditional requests, so data that
+            hasn't changed doesn't count against GitHub's rate limit. The sync button in the top bar shows the last
+            refresh; click it to reload everything, docs included.
+          </p>
+        </section>
+
+        <!-- Deep links -->
+        <section id="deep-links">
+          <h2>Deep links</h2>
+          <p>Every view can be opened from the URL, starting with <code>?project=owner/name</code>:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Add</th><th>Opens</th></tr></thead>
+              <tbody>
+                <tr><td><code>&amp;issue=42</code></td><td>The overview of issue #42</td></tr>
+                <tr><td><code>&amp;edit=42</code></td><td>The editor for issue #42</td></tr>
+                <tr><td><code>&amp;new</code></td><td>The new issue form</td></tr>
+                <tr><td><code>&amp;add-repo</code></td><td>The add repository form</td></tr>
+                <tr><td><code>&amp;view=docs&amp;doc=docs/page.md&amp;q=words</code></td><td>The docs, on a page, with a search</td></tr>
+                <tr><td><code>&amp;view=timeline</code></td><td>The timeline</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Keyboard -->
+        <section id="keyboard">
+          <h2>Keyboard</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Key</th><th>Where</th><th>Does</th></tr></thead>
+              <tbody>
+                <tr><td><kbd>n</kbd></td><td>Anywhere</td><td>Opens the new issue form</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td>Issue overview</td><td>Closes the overview</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Issue editor</td><td>Saves</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td>Issue editor</td><td>Cancels</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Security -->
+        <section id="security">
+          <h2>Token and storage</h2>
+          <ul>
+            <li>The token is only sent to <code>api.github.com</code>. There's no server and no account.</li>
+            <li>By default it's kept for the session only. With <strong>Remember on this device</strong>, it's stored locally so you don't enter it again.</li>
+            <li>Removing a repository, or <a href="#options">resetting the app</a>, forgets its token. Revoke the token on GitHub if you no longer need it.</li>
+            <li>With Contents read-only, the app can't push code, whatever it's asked to do.</li>
+          </ul>
+        </section>
+
+        <!-- Limits -->
+        <section id="limits">
+          <h2>Limits</h2>
+          <ul>
+            <li>A sync reads the 500 most recently updated issues, 300 pull requests, 500 comments, 300 label events, 100 workflow runs and 300 commits, and up to 150 docs pages.</li>
+            <li>Issue forms are Squadron's built-in forms. Changes to <code>.github/ISSUE_TEMPLATE</code> in a repository aren't read.</li>
+          </ul>
+        </section>
+
+        <!-- Source -->
+        <section id="source">
+          <h2>Run from source</h2>
+          <p>
+            Squadron Vibe is a Vue 3 app. The code is on
+            <a href="https://github.com/teddyGandon/squadron-vibe" target="_blank" rel="noopener noreferrer">GitHub</a>.
+          </p>
+          <pre class="codeblock"><code>npm install
+npm run dev      <span class="c"># http://localhost:5173</span>
+npm run build    <span class="c"># type-check and build to dist/</span></code></pre>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq">
+          <h2>FAQ</h2>
+          <details class="faq">
+            <summary>Does Vibe replace Squadron?</summary>
+            <p>No. Squadron's agents run in GitHub Actions. Vibe is a window on the repository: it reads issues, pull requests and commits, and changes issues and their labels.</p>
+          </details>
+          <details class="faq">
+            <summary>I can't edit an issue.</summary>
+            <p>It has a Squadron status, so the agents are reading it. Remove it from the queue if it's queued. See <a href="#locked">locked issues</a>.</p>
+          </details>
+          <details class="faq">
+            <summary>The coder asked questions. Where do I answer?</summary>
+            <p>Open the issue in the editor: the questions are on the right, and the answers go in the form, because agents only read the issue body. Then queue it again.</p>
+          </details>
+          <details class="faq">
+            <summary>I queued an issue and nothing happened.</summary>
+            <p>Another issue is probably holding the pipeline. Yours shows its place in the queue and starts on its own. If the issue ahead has failed, retry it or close it.</p>
+          </details>
+          <details class="faq">
+            <summary>Some of my labels are missing.</summary>
+            <p>Vibe only shows Squadron's labels. Your other labels are still on GitHub, untouched.</p>
+          </details>
+          <details class="faq">
+            <summary>Does the backlog order change anything on GitHub?</summary>
+            <p>No. It's kept in the app only, and Squadron's queue is always oldest first.</p>
+          </details>
+        </section>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <a class="brand brand--small" href="/squadron/vibe/"><img src="/squadron/mark.svg" alt="" width="20" height="20" /><span>SQUADRON VIBE</span></a>
+        <p>Made by <a href="/">Teddy Gandon</a> · <a href="/squadron/">Squadron</a> · <a href="/projects">more side projects</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

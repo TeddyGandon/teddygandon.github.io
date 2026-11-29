@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b1120" />
+    <meta name="robots" content="index, follow" />
+    <title>Squadron Vibe · A desktop app for Squadron repos · by Teddy Gandon</title>
+    <meta
+      name="description"
+      content="Squadron Vibe is a desktop app for repositories that use Squadron: a board of the agents' pipeline, an issue editor with the repo's docs beside it, a docs browser and a timeline of what Squadron merged."
+      id="meta-description"
+    />
+    <link rel="canonical" href="https://teddygandon.github.io/squadron/vibe/" id="meta-canonical" />
+    <link rel="icon" type="image/svg+xml" href="/squadron/mark.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Squadron" />
+    <meta property="og:url" content="https://teddygandon.github.io/squadron/vibe/" />
+    <meta property="og:title" content="Squadron Vibe · A desktop app for Squadron repos" />
+    <meta
+      property="og:description"
+      content="Watch the coder, reviewer and tester agents work, write issues they can act on, and see what they shipped."
+    />
+    <meta property="og:image" content="https://teddygandon.github.io/squadron/vibe-1-board.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="stylesheet" href="/squadron/style.css" />
+    <style>
+      /* Page-specific additions for /squadron/vibe/. Everything else comes from style.css. */
+      .vibe-word {
+        letter-spacing: 0.02em;
+      }
+      .release-note {
+        margin: 1rem 0 0;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+
+      .shot {
+        margin: 0;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--line);
+        background: var(--glass);
+        overflow: hidden;
+        box-shadow: 0 40px 90px -40px rgba(2, 132, 199, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+      }
+      .shot__bar {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0.7rem 1rem;
+        border-bottom: 1px solid var(--line);
+        background: rgba(15, 23, 42, 0.8);
+      }
+      .shot__bar span { width: 11px; height: 11px; border-radius: 50%; background: #334155; }
+      .shot__bar span:nth-child(1) { background: #fb7185; }
+      .shot__bar span:nth-child(2) { background: #fbbf24; }
+      .shot__bar span:nth-child(3) { background: #34d399; }
+      .shot__bar p { margin: 0 0 0 0.6rem; font: 0.78rem var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .shot a { display: block; line-height: 0; }
+      .shot img { display: block; width: 100%; height: auto; }
+      .shot a:focus-visible { outline-offset: -3px; border-radius: 0; }
+
+      .hero .shot { width: 100%; max-width: 1180px; margin-top: 4rem; text-align: left; }
+
+      .feature {
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+        gap: clamp(2rem, 4vw, 4rem);
+        align-items: center;
+      }
+      .feature + .feature { margin-top: 6rem; }
+      .feature--flip { grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.8fr); }
+      .feature--flip .feature__text { order: 2; }
+      .feature__text h3 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 900; letter-spacing: -0.02em; }
+      .feature__text > p:not(.kicker) { color: var(--muted); }
+      .feature__text .nope { margin-top: 1.2rem; }
+      .feature__text .nope li::before { content: '→'; }
+
+      .vibe-tiles { grid-template-columns: repeat(4, 1fr); }
+
+      @media (max-width: 900px) {
+        .feature, .feature--flip { grid-template-columns: 1fr; }
+        .feature--flip .feature__text { order: 0; }
+        .feature + .feature { margin-top: 4.5rem; }
+        .vibe-tiles { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 640px) {
+        .hero .shot { margin-top: 3rem; }
+        .vibe-tiles { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="grid-bg" aria-hidden="true"></div>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <nav class="switch switch--sticky" aria-label="Squadron products">
+      <div class="switch__inner">
+        <span class="switch__mark" aria-hidden="true"><img src="/squadron/mark.svg" alt="" width="18" height="18" /></span>
+        <a href="/squadron/">Repo <small>GitHub template</small></a>
+        <a href="/squadron/vibe/" aria-current="page">Vibe <small>Desktop app</small></a>
+      </div>
+    </nav>
+
+    <main id="content">
+      <!-- ============ HERO ============ -->
+      <section class="hero" id="top">
+        <div class="wrap hero__inner">
+          <h1 style="text-transform: uppercase;">
+            Squadron <span class="gradient-text vibe-word">Vibe</span>
+          </h1>
+          <p class="hero__sub">
+            Squadron runs in GitHub Actions, so what happens to an issue is spread across labels, comments and pull
+            requests. Squadron Vibe brings it into one window: what the agents are working on, what's next in line,
+            what they asked you, and what they merged.
+          </p>
+          <div class="actions">
+            <a class="button button--primary" href="https://github.com/TeddyGandon/squadron-vibe/releases/latest" target="_blank" rel="noopener noreferrer">Download for Windows</a>
+            <a class="button" href="/squadron/vibe/docs/">Read the docs</a>
+          </div>
+          <p class="release-note">Windows <code>.exe</code> from the latest release · or <a href="https://github.com/teddyGandon/squadron-vibe" target="_blank" rel="noopener noreferrer">run it from source on GitHub</a></p>
+
+          <figure class="shot">
+            <div class="shot__bar" aria-hidden="true"><span></span><span></span><span></span><p>Squadron Vibe · acme/pantry · Issues</p></div>
+            <a href="/squadron/vibe-1-board.png" target="_blank" rel="noopener">
+              <img
+                src="/squadron/vibe-1-board.png"
+                width="2880"
+                height="1800"
+                alt="The Squadron Vibe board for the acme/pantry repository: a pipeline strip showing issue #48 in progress with #49 and #51 queued, then columns for Backlog, Queued, Refinement, In Progress, Review, Testing and Done."
+              />
+            </a>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============ FEATURES ============ -->
+      <section class="block" id="features">
+        <div class="wrap">
+          <header class="block__head">
+            <p class="kicker">01 · Inside</p>
+            <h2>Four views of one repo.</h2>
+            <p>Add a repository that uses Squadron and a token of your own. The app reads its issues, pull requests, comments, docs and commits, and refreshes every 30 seconds.</p>
+          </header>
+
+          <div class="feature">
+            <div class="feature__text">
+              <p class="kicker">Board</p>
+              <h3>See the pipeline at a glance.</h3>
+              <p>One column per Squadron status, from Queued to Done, plus a backlog of the issues you haven't queued yet. The issue holding the pipeline glows; queued issues show their place in line.</p>
+              <ul class="nope">
+                <li>Queue an issue, or take it out of the queue</li>
+                <li>Model and cost directives shown on each card</li>
+                <li>Issues waiting on your answers stand out</li>
+              </ul>
+            </div>
+            <figure class="shot">
+              <div class="shot__bar" aria-hidden="true"><span></span><span></span><span></span><p>Issues</p></div>
+              <a href="/squadron/vibe-1-board.png" target="_blank" rel="noopener">
+                <img src="/squadron/vibe-1-board.png" width="2880" height="1800" loading="lazy" alt="The board: backlog cards for features, bugs and technical tasks, two queued issues marked next in queue and 2nd in queue, and issue #48 in progress with its pull request and the Claude Sonnet 5 high cost directive." />
+              </a>
+            </figure>
+          </div>
+
+          <div class="feature feature--flip">
+            <div class="feature__text">
+              <p class="kicker">Issue editor</p>
+              <h3>Write issues the agents can act on.</h3>
+              <p>The editor uses Squadron's own Feature, Technical task and Bug forms. The coder's requirements check is on the right, so you answer exactly what it asked, and the repo's docs are below it so you can check how things work today.</p>
+              <ul class="nope">
+                <li>Reference a docs page in one click</li>
+                <li>Queued and in-progress issues are locked: the agents are reading them</li>
+                <li><code>Ctrl+Enter</code> saves, <code>Esc</code> cancels</li>
+              </ul>
+            </div>
+            <figure class="shot">
+              <div class="shot__bar" aria-hidden="true"><span></span><span></span><span></span><p>Edit #52 · Refine the requirements</p></div>
+              <a href="/squadron/vibe-2-issue-editor.png" target="_blank" rel="noopener">
+                <img src="/squadron/vibe-2-issue-editor.png" width="2880" height="1800" loading="lazy" alt="The issue editor for #52: the feature form on the left, and on the right the requirements check comment listing what's missing, above the docs/features/search.md page with a search match highlighted." />
+              </a>
+            </figure>
+          </div>
+
+          <div class="feature">
+            <div class="feature__text">
+              <p class="kicker">Docs</p>
+              <h3>Your <code>/docs</code>, searchable.</h3>
+              <p>Squadron's coder keeps the docs up to date as it works. Vibe renders every Markdown page under <code>docs/</code> with a page tree, working links and a full-text search, so precise requirements are one search away.</p>
+            </div>
+            <figure class="shot">
+              <div class="shot__bar" aria-hidden="true"><span></span><span></span><span></span><p>Docs · acme/pantry/docs</p></div>
+              <a href="/squadron/vibe-3-docs.png" target="_blank" rel="noopener">
+                <img src="/squadron/vibe-3-docs.png" width="2880" height="1800" loading="lazy" alt="The docs view: a search for units finds the Shopping list page, shown on the right with a unit conversion table and the matches highlighted." />
+              </a>
+            </figure>
+          </div>
+
+          <div class="feature feature--flip">
+            <div class="feature__text">
+              <p class="kicker">Timeline</p>
+              <h3>What shipped, and who shipped it.</h3>
+              <p>The latest commits on the default branch, grouped by day. A commit Squadron merged shows up as the issue it closed, with its pull request; everything else shows its author. Filter by Squadron or other commits.</p>
+            </div>
+            <figure class="shot">
+              <div class="shot__bar" aria-hidden="true"><span></span><span></span><span></span><p>Timeline · acme/pantry · main</p></div>
+              <a href="/squadron/vibe-4-timeline.png" target="_blank" rel="noopener">
+                <img src="/squadron/vibe-4-timeline.png" width="2880" height="1800" loading="lazy" alt="The timeline: 8 issues integrated in 30 days, with Squadron merges such as bug #47 and feature #45 shown as issue cards between regular commits from people." />
+              </a>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ BOUNDARIES ============ -->
+      <section class="block" id="boundaries">
+        <div class="wrap">
+          <header class="block__head">
+            <p class="kicker">02 · Boundaries</p>
+            <h2>It manages issues. That's all.</h2>
+            <p>Vibe talks to the GitHub API with your token and nothing else. The agents keep doing the work in GitHub Actions.</p>
+          </header>
+
+          <div class="bento vibe-tiles">
+            <article class="tile tile--coder">
+              <span class="tile__icon" aria-hidden="true">⌂</span>
+              <h3>No server</h3>
+              <p>Requests go straight from the app to <code>api.github.com</code>. There's no account and no backend.</p>
+            </article>
+            <article class="tile tile--reviewer">
+              <span class="tile__icon" aria-hidden="true">◎</span>
+              <h3>Never pushes code</h3>
+              <p>Its token only needs to read contents. It can't touch your code, and it never closes a pull request.</p>
+            </article>
+            <article class="tile tile--tester">
+              <span class="tile__icon" aria-hidden="true">✓</span>
+              <h3>Your own token</h3>
+              <p>A fine-grained token for that repo, never <code>SQUADRON_GITHUB_TOKEN</code>: Squadron trusts that one's comments.</p>
+            </article>
+            <article class="tile">
+              <span class="tile__icon" aria-hidden="true">↺</span>
+              <h3>Same as github.com</h3>
+              <p>Queueing an issue here adds <code>status:todo</code>, so it starts Squadron exactly like it would on GitHub.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SETUP ============ -->
+      <section class="block" id="setup">
+        <header class="block__head">
+          <p class="kicker">03 · Setup</p>
+          <h2>Up in a few minutes.</h2>
+        </header>
+        <div class="wrap setup">
+          <div>
+            <ol class="setup__steps">
+              <li><b>Set up Squadron</b> on your repository first, and run <em>Actions → Squadron Setup</em> so the labels exist. <a href="/squadron/">Start here →</a></li>
+              <li><b>Download Squadron Vibe</b> from the <a href="https://github.com/TeddyGandon/squadron-vibe/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a> and run it.</li>
+              <li><b>Create a fine-grained token</b> for that repository with the permissions on the right.</li>
+              <li><b>Add the repository</b> as <code>owner/name</code> or its URL. The app checks the token, then opens the board.</li>
+            </ol>
+            <p class="setup__note">The token stays on your machine and is only sent to GitHub. Removing a repository from the app changes nothing on GitHub. <a href="/squadron/vibe/docs/">Read the full docs →</a></p>
+          </div>
+
+          <div class="code" role="group" aria-label="Fine-grained token permissions">
+            <div class="code__bar"><span></span><span></span><span></span><p>Fine-grained token · repository permissions</p></div>
+<pre><code><span class="k">Issues</span>          = <span class="s">read and write</span>
+<span class="k">Pull requests</span>   = <span class="s">read</span>
+<span class="k">Contents</span>        = <span class="s">read</span>        <span class="c"># so it can't push code</span>
+<span class="k">Metadata</span>        = <span class="s">read</span>
+
+<span class="c"># optional</span>
+<span class="k">Actions</span>         = <span class="s">read</span>        <span class="c"># workflow runs</span></code></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <a class="brand brand--small" href="/squadron/"><img src="/squadron/mark.svg" alt="" width="20" height="20" /><span>SQUADRON</span></a>
+        <p>Made by <a href="/">Teddy Gandon</a> · <a href="/squadron/">Squadron</a> · <a href="/projects">more side projects</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

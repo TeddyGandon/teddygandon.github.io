@@ -32,12 +32,18 @@
     <div class="aurora" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
     <div class="grid-bg" aria-hidden="true"></div>
     <a class="skip-link" href="#content">Skip to content</a>
+    <nav class="switch switch--sticky" aria-label="Squadron products">
+      <div class="switch__inner">
+        <span class="switch__mark" aria-hidden="true"><img src="/squadron/mark.svg" alt="" width="18" height="18" /></span>
+        <a href="/squadron/" aria-current="page">Repo <small>GitHub template</small></a>
+        <a href="/squadron/vibe/">Vibe <small>Desktop app</small></a>
+      </div>
+    </nav>
 
     <main id="content">
       <!-- ============ HERO ============ -->
       <section class="hero" id="top">
         <div class="wrap hero__inner">
-          <p class="badge"><span class="badge__dot"></span>An experiment · Open-source GitHub template</p>
           <h1 style="text-transform: uppercase;">
             A squad of <span class="gradient-text">agents</span>
           </h1>
@@ -70,9 +76,6 @@
           <div class="actions">
             <a class="button button--primary" href="https://github.com/TeddyGandon/squadron/generate" target="_blank" rel="noopener noreferrer">Try the template</a>
             <a class="button" href="/squadron/docs/">View the docs</a>
-            <!--
-            <a class="button" href="/squadron/findings/">Read the findings</a>
-            -->
           </div>
 
           <!-- Terminal mock of a run -->
@@ -275,6 +278,7 @@
               <li><b>Open an issue</b> from a form, and add <code>status:todo</code> when it's ready.</li>
             </ol>
             <p class="setup__note">Later, <em>Actions → Squadron Update</em> pulls the latest Squadron workflows, scripts, skills and docs from the template, leaves your own <code>.github/</code> files alone, and re-runs the setup to sync the labels. <a href="/squadron/docs/">Read the full docs →</a></p>
+            <p class="setup__note">Rather not juggle labels on github.com? <a href="/squadron/vibe/">Squadron Vibe</a> is a desktop app for your Squadron repos: board, issue editor, docs and timeline. <a href="/squadron/vibe/">See the app →</a></p>
             <p class="setup__note">Shipped something with it? <a href="/squadron/docs/#badge"><img class="setup__badge" src="/squadron/badge.svg" alt="Made with Squadron" width="163" height="20" /></a> <a href="/squadron/docs/#badge">Get the badge →</a></p>
           </div>
 
@@ -290,6 +294,7 @@
           </div>
         </div>
       </section>
+
     </main>
 
     <footer class="footer">

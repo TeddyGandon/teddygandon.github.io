@@ -27,6 +27,13 @@
   <body class="docs-page">
     <div class="aurora aurora--calm" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
     <a class="skip-link" href="#content">Skip to content</a>
+    <nav class="switch" aria-label="Squadron products">
+      <div class="switch__inner">
+        <span class="switch__mark" aria-hidden="true"><img src="/squadron/mark.svg" alt="" width="18" height="18" /></span>
+        <a href="/squadron/" aria-current="true">Repo <small>GitHub template</small></a>
+        <a href="/squadron/vibe/">Vibe <small>Desktop app</small></a>
+      </div>
+    </nav>
 
     <div class="wrap docs">
       <!-- ============ SIDEBAR ============ -->
@@ -74,6 +81,7 @@
               <a href="#security">Security boundaries</a>
               <a href="#architecture">Architecture</a>
               <a href="#limits">Known limits</a>
+              <a href="/squadron/findings/">Findings →</a>
               <a href="#badge">Badge</a>
               <a href="#faq">FAQ</a>
             </details>
@@ -602,7 +610,7 @@
             <li><strong>No questions mid-way.</strong> Apart from the requirements check up front, agents fill gaps with their own guesses.</li>
             <li><strong>npm-oriented.</strong> Dependency installation and test setup assume an npm project; other stacks need a custom <code>SQUADRON_TEST_COMMAND</code> and may need workflow changes.</li>
           </ul>
-          <p>More on this in <a href="/articles/squadron">Squadron, or why agents don't fix poor requirements</a>.</p>
+          <p>More on this in <a href="/articles/squadron">Squadron, or why agents don't fix poor requirements</a>, and in the <a href="/squadron/findings/">findings</a> from running Squadron on a real project.</p>
         </section>
 
         <!-- Badge -->
