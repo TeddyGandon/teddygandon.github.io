@@ -7,7 +7,7 @@ export const linkedinPosts = [
     "url": "https://www.linkedin.com/posts/teddygandon_believe-engineering-musictech-activity-7529548147992223744-hc2L",
     "image": "https://media.licdn.com/dms/image/v2/D5622AQF71YUKAeIszQ/feedshare-shrink_800/B56aH5T6ROKUAs-/0/1795184108875?e=2147483647&v=beta&t=yw4h9qjPtKIsWnJF3bNcIKjkb46loOmeullqctc1j3s",
     "reactions": {
-      "total": 44,
+      "total": 47,
       "types": [
         "LIKE",
         "EMPATHY",
@@ -74,14 +74,13 @@ export const linkedinPosts = [
   },
   {
     "date": "2026-10-26",
-    "text": "✍️ Yes, I am using AI for managing. Yes, everyone is using it. And no, you probably don't use it efficiently.\n\nEvery manager I know is now using some form of AI, and almost every one of them is disappointed with it in the same way: the output sounds plausible, reads well, and is subtly wrong about the thing that actually mattered in the room. Surprisingly enough, it’s not a model problem but usually an input problem. The teams I’ve seen get real leverage from AI treat it the way we treat any system with weak defaults: they control what goes in, and they scope what it’s allowed to do. Two disciplines, both familiar from engineering, both usually skipped when the same person puts on their “manager” hat.\n\nRead the full article ➡️ https://lnkd.in/eeDZHKPJ\n\n#Management #AIinManagement #Leadership #AIWorkflow #EngineeringLeadership #TechLeadership",
+    "text": "✍️ Yes, I am using AI for managing. Yes, everyone is using it. And no, you probably don&#x27;t use it efficiently.\n\nEvery manager I know is now using some form of AI, and almost every one of them is disappointed with it in the same way: the output sounds plausible, reads well, and is subtly wrong about the thing that actually mattered in the room. Surprisingly enough, it’s not a model problem but usually an input problem. The teams I’ve seen get real leverage from AI treat it the way we treat any system with weak defaults: they control what goes in, and they scope what it’s allowed to do. Two disciplines, both familiar from engineering, both usually skipped when the same person puts on their “manager” hat.\n\nRead the full article ➡️ https://lnkd.in/eeDZHKPJ\n\n#Management #AIinManagement #Leadership #AIWorkflow #EngineeringLeadership #TechLeadership",
     "url": "https://www.linkedin.com/posts/teddygandon_management-aiinmanagement-leadership-activity-7520422913687228416-qul_",
-    "image": "https://media.licdn.com/dms/image/v2/D4D22AQHraRJj7YymlA/feedshare-shrink_800/B4DaAEY1RMJgAc-/0/1786780013873?e=2147483647&v=beta&t=PG7bUiPKTBdaIGIsuSlc_0n8FkHq5WCDWRgDgDJ_Ces",
+    "image": "https://static.licdn.com/aero-v1/sc/h/c45fy346jw096z9pbphyyhdz7",
     "reactions": {
       "total": 11,
       "types": [
-        "LIKE",
-        "EMPATHY"
+        "LIKE"
       ]
     },
     "comments": 0
