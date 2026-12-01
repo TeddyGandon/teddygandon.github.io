@@ -9,7 +9,7 @@
     <title>Docs · Squadron Vibe · by Teddy Gandon</title>
     <meta
       name="description"
-      content="Squadron Vibe documentation: install, connecting a repository, token permissions, the board, the issue overview and editor, locked issues, docs, timeline, labels, options, deep links and limits."
+      content="Squadron Vibe documentation: install, connecting a repository, token permissions, the board, the issue overview and editor, locked issues, docs, timeline, AI Units, offline mode, backups, labels, options, deep links and limits."
       id="meta-description"
     />
     <link rel="canonical" href="https://teddygandon.github.io/squadron/vibe/docs/" id="meta-canonical" />
@@ -36,9 +36,9 @@
     <a class="skip-link" href="#content">Skip to content</a>
     <nav class="switch" aria-label="Squadron products">
       <div class="switch__inner">
-        <span class="switch__mark" aria-hidden="true"><img src="/squadron/mark.svg" alt="" width="18" height="18" /></span>
-        <a href="/squadron/">Repo <small>GitHub template</small></a>
-        <a href="/squadron/vibe/" aria-current="true">Vibe <small>Desktop app</small></a>
+        <span class="switch__mark" aria-hidden="true"><a href="/squadron"><img src="/squadron/mark.svg" alt="" width="18" height="18" /></a></span>
+        <a href="/squadron/docs">Core <small>GitHub template</small></a>
+        <a href="/squadron/vibe/docs" aria-current="true">Vibe <small>Companion app</small></a>
       </div>
     </nav>
 
@@ -67,11 +67,14 @@
               <a href="#locked">Locked issues</a>
               <a href="#docs-view">Docs</a>
               <a href="#timeline">Timeline</a>
+              <a href="#ai-units">AI Units</a>
             </details>
             <details class="toc__section">
               <summary class="toc__group">Reference</summary>
               <a href="#labels">Labels</a>
               <a href="#options">Options</a>
+              <a href="#offline">Offline mode</a>
+              <a href="#backup">Backup</a>
               <a href="#sync">Sync</a>
               <a href="#deep-links">Deep links</a>
               <a href="#keyboard">Keyboard</a>
@@ -122,6 +125,12 @@
             <a href="https://github.com/TeddyGandon/squadron-vibe/releases/latest" target="_blank" rel="noopener noreferrer">latest release</a>
             and run it. You can also <a href="#source">run it from source</a> on any platform with Node.js.
           </p>
+          <ul>
+            <li>The executable is portable: there's no installer, it runs from wherever you save it.</li>
+            <li>It isn't code-signed, so Windows SmartScreen may ask for confirmation the first time you launch it.</li>
+            <li>Links open in your default browser, and only one window runs at a time.</li>
+            <li>A new release is published on every change to the app, tagged <code>v-1</code>, <code>v-2</code>, <code>v-3</code> and so on. Download the latest one to update.</li>
+          </ul>
         </section>
 
         <!-- Connect -->
@@ -243,6 +252,28 @@
             <li><strong>Right, below</strong>: the repository's docs, with search. <strong>Reference</strong> adds a link to the open page in the field you edited last.</li>
           </ul>
           <p>On a phone, the three parts become Form, Squadron and Docs tabs. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels.</p>
+          <h3 id="rich-text">Formatted text</h3>
+          <p>
+            The text fields are edited as formatted text and saved as Markdown, which is what GitHub and the agents
+            read. A toolbar adds:
+          </p>
+          <ul>
+            <li>bold, italic, underline, strikethrough and inline code;</li>
+            <li>titles and subtitles;</li>
+            <li>bulleted, numbered and checklist lists, quotes and code blocks;</li>
+            <li>links.</li>
+          </ul>
+          <p>
+            Markdown shortcuts work while you type, for example <code>- [ ] </code> for a checklist, <code>1. </code>
+            for a numbered list or <code>**bold**</code>. Underline is saved as <code>&lt;ins&gt;</code>, which GitHub
+            keeps.
+          </p>
+          <ul>
+            <li><strong>Markdown</strong>, in a field's toolbar, switches that field to plain Markdown.</li>
+            <li>A field only opens as formatted text when the editor can keep its Markdown exactly as it means. Otherwise, for example with raw HTML such as <code>&lt;details&gt;</code> or sized images, it opens as Markdown, so nothing is lost.</li>
+            <li>Opening an issue never changes its Markdown: only the fields you edit are written again.</li>
+            <li><strong>Show Markdown</strong>, at the end of the form, shows the whole body the agents will read, with line numbers.</li>
+          </ul>
         </section>
 
         <!-- Locked -->
@@ -288,6 +319,46 @@
           </p>
         </section>
 
+        <!-- AI Units -->
+        <section id="ai-units">
+          <h2>AI Units</h2>
+          <p>
+            AI Units are a relative score of the AI work Squadron's agents spent on an issue. They're meant to compare
+            issues and weeks with each other, not to match a bill.
+          </p>
+          <p>Each agent step counts when its status label is added:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Step</th><th>Status</th><th>Units</th></tr></thead>
+              <tbody>
+                <tr><td>Refinement</td><td><span class="label label--refinement">status:refinement</span></td><td>1</td></tr>
+                <tr><td>Coding, and each fix round after a failed review or test</td><td><span class="label label--progress">status:in-progress</span></td><td>3</td></tr>
+                <tr><td>Review</td><td><span class="label label--review">status:review</span></td><td>2</td></tr>
+                <tr><td>Testing</td><td><span class="label label--testing">status:testing</span></td><td>2</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The sum is multiplied by the cost tier of the issue's <a href="/squadron/docs/#directives">model directive</a>:
+            <span class="cost cost--low">low</span> ×1, <span class="cost cost--medium">medium</span> ×2,
+            <span class="cost cost--high">high</span> ×3. Without a model directive, the agents use Copilot's default
+            model, which counts ×2.
+          </p>
+          <p>
+            For example, an issue on a medium model that needed one fix round after its review counts
+            (1 + 3 + 2 + 3 + 2 + 2) × 2 = 26 units.
+          </p>
+          <h3>Where to see them</h3>
+          <ul>
+            <li><strong>The AI Units screen</strong>: units per day, as a chart or a table, and per issue, over 7, 30 or 90 days, with the share spent on fix rounds. Each step counts on the day it started.</li>
+            <li><strong>The issue overview</strong> ends with the issue's AI Units card: the total, the formula and each step.</li>
+          </ul>
+          <p>
+            Units are computed at each sync from the label events. A done issue's units are computed once and then
+            kept: they're marked <strong>Final</strong>. Other issues show their units <strong>so far</strong>.
+          </p>
+        </section>
+
         <!-- Labels -->
         <section id="labels">
           <h2>Labels</h2>
@@ -297,9 +368,9 @@
               <thead><tr><th>GitHub label</th><th>Shown as</th></tr></thead>
               <tbody>
                 <tr><td><span class="label label--todo">status:todo</span></td><td>Queued</td></tr>
-                <tr><td><span class="label label--progress">status:refinement</span></td><td>Refinement</td></tr>
+                <tr><td><span class="label label--refinement">status:refinement</span></td><td>Refinement</td></tr>
                 <tr><td><span class="label label--progress">status:in-progress</span></td><td>In Progress</td></tr>
-                <tr><td><span class="label label--progress">status:review</span></td><td>Review</td></tr>
+                <tr><td><span class="label label--review">status:review</span></td><td>Review</td></tr>
                 <tr><td><span class="label label--testing">status:testing</span></td><td>Testing</td></tr>
                 <tr><td><span class="label label--done">status:done</span></td><td>Done</td></tr>
                 <tr><td><span class="label label--agent">agent:*</span></td><td>Coder, Reviewer, Tester</td></tr>
@@ -317,8 +388,47 @@
           <p>The gear button, in the top bar or at the top right of the onboarding screen, opens the options:</p>
           <ul>
             <li><strong>Theme</strong>: Squadron (default) or Dracula. Dracula is a darker, flat take on the Dracula palette: no background art, gradients, glows, shadows or blur.</li>
-            <li><strong>Reset Squadron Vibe</strong>: after a confirmation, forgets everything the app stored (repositories and tokens, theme, folded columns, backlog order, timeline filter) and restarts on the onboarding screen. Nothing changes on GitHub.</li>
+            <li><strong>Offline</strong>: the <strong>Work offline</strong> switch. See <a href="#offline">offline mode</a>.</li>
+            <li><strong>Backup</strong>: export the app's data to a file, or import it back. See <a href="#backup">backup</a>.</li>
+            <li><strong>Reset Squadron Vibe</strong>: after a confirmation, forgets everything the app stored (repositories and tokens, the cache, pending changes, theme, folded columns, backlog order, timeline filter) and restarts on the onboarding screen. Nothing changes on GitHub.</li>
           </ul>
+        </section>
+
+        <!-- Offline -->
+        <section id="offline">
+          <h2>Offline mode</h2>
+          <p>
+            Everything the app syncs (issues, comments, pull requests, runs, commits, docs and models) is cached on
+            your machine, never the tokens. The cache is shown as soon as the app starts, and every sync replaces it.
+          </p>
+          <p>
+            The app goes offline when <strong>Work offline</strong> is on in the options, or when GitHub can't be
+            reached. In that case it tries again every 30 seconds, and as soon as the network comes back.
+          </p>
+          <h3>While offline</h3>
+          <ul>
+            <li>The board shows the cached data, with a banner saying when it was last synced.</li>
+            <li>New issues, edits (title, body, directives), comments, and closing or reopening are applied on screen and kept as pending changes, even if you close the app. Issues with pending changes show <strong>Pending sync</strong>; a new issue shows <strong>New</strong> until GitHub gives it a number.</li>
+            <li>Queueing isn't available, nor removing an issue from the queue or retrying it, and a new issue is never created queued: starting the agents needs GitHub.</li>
+            <li>Adding a repository or changing a token also needs a connection.</li>
+          </ul>
+          <p>
+            Back online, the pending changes are sent in order before the next sync. A change GitHub would no longer
+            accept, for example an edit to an issue that was queued in the meantime, is reported and dropped.
+          </p>
+        </section>
+
+        <!-- Backup -->
+        <section id="backup">
+          <h2>Backup</h2>
+          <p>In the options, under <strong>Backup</strong>:</p>
+          <ul>
+            <li><strong>Export data</strong> saves a JSON file with everything the app keeps: repositories, cached data, pending changes and preferences. Tokens are left out unless <strong>Include tokens</strong> is on.</li>
+            <li><strong>Import data…</strong> checks a backup file and shows what it contains. After a confirmation, it replaces the app's data with it and restarts. Repositories exported without their token must be added again with a token; their cached data is kept.</li>
+          </ul>
+          <div class="callout callout--warn">
+            <p>With <strong>Include tokens</strong>, the file holds your tokens in plain text. Keep it somewhere safe, or leave the option off and enter the tokens again after importing.</p>
+          </div>
         </section>
 
         <!-- Sync -->
@@ -345,6 +455,7 @@
                 <tr><td><code>&amp;add-repo</code></td><td>The add repository form</td></tr>
                 <tr><td><code>&amp;view=docs&amp;doc=docs/page.md&amp;q=words</code></td><td>The docs, on a page, with a search</td></tr>
                 <tr><td><code>&amp;view=timeline</code></td><td>The timeline</td></tr>
+                <tr><td><code>&amp;view=ai-units</code></td><td>The AI Units</td></tr>
               </tbody>
             </table>
           </div>
@@ -373,6 +484,7 @@
             <li>The token is only sent to <code>api.github.com</code>. There's no server and no account.</li>
             <li>By default it's kept for the session only. With <strong>Remember on this device</strong>, it's stored locally so you don't enter it again.</li>
             <li>Removing a repository, or <a href="#options">resetting the app</a>, forgets its token. Revoke the token on GitHub if you no longer need it.</li>
+            <li>The <a href="#offline">offline cache</a> never holds tokens. A <a href="#backup">backup</a> only does if you turn on <strong>Include tokens</strong>, and then in plain text.</li>
             <li>With Contents read-only, the app can't push code, whatever it's asked to do.</li>
           </ul>
         </section>
@@ -381,6 +493,7 @@
         <section id="limits">
           <h2>Limits</h2>
           <ul>
+            <li>AI Units come from status label events, and a sync reads the latest 300. The units of an issue done long ago may be incomplete, or 0.</li>
             <li>A sync reads the 500 most recently updated issues, 300 pull requests, 500 comments, 300 label events, 100 workflow runs and 300 commits, and up to 150 docs pages.</li>
             <li>Issue forms are Squadron's built-in forms. Changes to <code>.github/ISSUE_TEMPLATE</code> in a repository aren't read.</li>
           </ul>
@@ -395,7 +508,15 @@
           </p>
           <pre class="codeblock"><code>npm install
 npm run dev      <span class="c"># http://localhost:5173</span>
-npm run build    <span class="c"># type-check and build to dist/</span></code></pre>
+npm run build    <span class="c"># type-check and build to dist/</span>
+npm run app      <span class="c"># build and open the desktop app (Electron)</span>
+npm run dist:win <span class="c"># build the portable Windows executable</span></code></pre>
+          <h3 id="demo">Demo mode</h3>
+          <p>
+            Add <code>?demo</code> to the URL, for example <code>http://localhost:5173/?demo</code>, to open a fake
+            repository, <code>acme/pantry</code>, with issues, Squadron comments, docs and commits. Nothing is loaded
+            from or sent to GitHub, and nothing is stored. The screenshots on this site come from it.
+          </p>
         </section>
 
         <!-- FAQ -->
@@ -420,6 +541,18 @@ npm run build    <span class="c"># type-check and build to dist/</span></code></
           <details class="faq">
             <summary>Some of my labels are missing.</summary>
             <p>Vibe only shows Squadron's labels. Your other labels are still on GitHub, untouched.</p>
+          </details>
+          <details class="faq">
+            <summary>Can I write issues without a connection?</summary>
+            <p>Yes. New issues, edits and comments are kept as pending changes and sent when you're back online. Queueing needs a connection. See <a href="#offline">offline mode</a>.</p>
+          </details>
+          <details class="faq">
+            <summary>Are AI Units what Copilot bills me?</summary>
+            <p>No. They're a relative score to compare issues with each other: a step's weight times the model's cost tier. See <a href="#ai-units">AI Units</a>.</p>
+          </details>
+          <details class="faq">
+            <summary>Windows warns me when I open the app.</summary>
+            <p>The executable isn't code-signed, so SmartScreen may ask for confirmation on first launch. You can also <a href="#source">run it from source</a>.</p>
           </details>
           <details class="faq">
             <summary>Does the backlog order change anything on GitHub?</summary>

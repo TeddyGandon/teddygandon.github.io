@@ -9,7 +9,7 @@
     <title>Docs · Squadron · by Teddy Gandon</title>
     <meta
       name="description"
-      content="Squadron documentation: setup, issue forms, the requirements check, the coder, reviewer and tester agents, labels, issue directives, the issue queue, configuration, failures, updates and security boundaries."
+      content="Squadron documentation: setup, issue forms, the requirements check, the coder, reviewer and tester agents, labels, issue directives, the issue queue, cost limits, configuration, failures, updates and security boundaries."
       id="meta-description"
     />
     <link rel="canonical" href="https://teddygandon.github.io/squadron/docs/" id="meta-canonical" />
@@ -29,9 +29,9 @@
     <a class="skip-link" href="#content">Skip to content</a>
     <nav class="switch" aria-label="Squadron products">
       <div class="switch__inner">
-        <span class="switch__mark" aria-hidden="true"><img src="/squadron/mark.svg" alt="" width="18" height="18" /></span>
-        <a href="/squadron/" aria-current="true">Repo <small>GitHub template</small></a>
-        <a href="/squadron/vibe/">Vibe <small>Desktop app</small></a>
+        <span class="switch__mark" aria-hidden="true"><a href="/squadron"><img src="/squadron/mark.svg" alt="" width="18" height="18" /></a></span>
+        <a href="/squadron/docs" aria-current="true">Core <small>GitHub template</small></a>
+        <a href="/squadron/vibe/docs">Vibe <small>Companion app</small></a>
       </div>
     </nav>
 
@@ -76,6 +76,7 @@
               <a href="#lifecycle">Lifecycle</a>
               <a href="#queue">One issue at a time</a>
               <a href="#failures">Failures and retries</a>
+              <a href="#cost-limits">Cost limits</a>
               <a href="#workflow-limits">What agents can't change</a>
               <a href="#updating">Updating</a>
               <a href="#security">Security boundaries</a>
@@ -124,7 +125,7 @@
           <h2>How it works</h2>
           <ol class="flow">
             <li><b>You</b> write an issue from a form and add <code>status:todo</code> when it's ready. The issue is queued: Squadron works on <a href="#queue">one issue at a time</a>.</li>
-            <li><b>The coder</b> checks the requirements. If something blocking is missing, it asks on the issue and stops. Otherwise it implements the issue, updates the docs and opens a pull request.</li>
+            <li><b>The coder</b> checks the requirements while the issue is <code>status:refinement</code>. If something blocking is missing, it asks on the issue and stops. Otherwise the issue becomes <code>status:in-progress</code>, and the coder implements it, <a href="#coder-docs">documents it</a> and opens a pull request.</li>
             <li><b>The reviewer</b> reads the diff against the issue and posts a verdict. Approved: on to the tester. Changes needed: back to the coder.</li>
             <li><b>The tester</b> writes tests from the issue alone. The workflow runs the test command. Passing or failing, the pull request goes back to the coder.</li>
             <li><b>The coder</b> merges after a passing run. If the pull request conflicts with its base branch, it resolves the conflicts first and sends it back through review and testing.</li>
@@ -301,6 +302,16 @@
           <div class="callout">
             <p><strong>To continue:</strong> answer the questions in the issue <em>body</em> (not in a comment), then add <code>status:todo</code> again.</p>
           </div>
+          <p>
+            An issue gets <strong>at most 2 rounds</strong> of questions. The second comment says it's the last round.
+            The next time the issue starts, the coder comments that it skips the check and implements the issue as
+            written, making the smallest reasonable assumptions.
+          </p>
+          <p>
+            The check always runs on the least expensive model in <code>.github/squadron-models.txt</code> (the first
+            <code>low</code> one), whatever the issue's <code>directive:use-model-…</code> label. It also has a
+            15-minute <a href="#cost-limits">time limit</a>.
+          </p>
           <p>The checker returns a JSON verdict, which the workflow turns into that comment:</p>
 <pre class="codeblock"><code>{
   "ready": false,
@@ -340,7 +351,7 @@
               <thead><tr><th>Label</th><th>Effect</th></tr></thead>
               <tbody>
                 <tr><td><span class="label label--directive">directive:skip-requirements-check</span></td><td>The coder implements the issue directly, without the <a href="#requirements-check">requirements check</a>.</td></tr>
-                <tr><td><span class="label label--directive">directive:use-model-&lt;model&gt;-cost-&lt;tier&gt;</span></td><td>Every agent (coder, reviewer and tester) runs Copilot with that model instead of the default.</td></tr>
+                <tr><td><span class="label label--directive">directive:use-model-&lt;model&gt;-cost-&lt;tier&gt;</span></td><td>Every agent (coder, reviewer and tester) runs Copilot with that model instead of the default for implementation, review, testing and fixes. The <a href="#requirements-check">requirements check</a> ignores it.</td></tr>
               </tbody>
             </table>
           </div>
@@ -348,7 +359,8 @@
           <p>
             The models come from <code>.github/squadron-models.txt</code>, which lists models included in Copilot Pro.
             The cost tier is the model's relative price per 1M output tokens, from GitHub's pricing: <strong>low</strong>
-            under $2, <strong>medium</strong> $2 to $8, <strong>high</strong> over $8.
+            under $2, <strong>medium</strong> $2 to $8, <strong>high</strong> over $8. The requirements check always
+            uses the first <code>low</code> model listed, so keep the cheapest model first.
           </p>
           <div class="table-wrap">
             <table>
@@ -374,11 +386,12 @@
           <h2>Coder</h2>
           <p class="role-tag role-tag--coder">Triggered by <code>status:todo</code> on an issue, or <code>agent:coder</code> on a pull request</p>
           <ul>
-            <li>When the issue's turn comes in the <a href="#queue">queue</a>, it becomes <code>status:in-progress</code> and the coder runs the <a href="#requirements-check">requirements check</a>, unless the issue has <code>directive:skip-requirements-check</code>.</li>
-            <li>Implements the issue, updates the affected documentation, and opens a pull request from <code>squadron/issue-&lt;number&gt;</code> whose body contains <code>Closes #&lt;number&gt;</code>.</li>
+            <li>When the issue's turn comes in the <a href="#queue">queue</a>, it becomes <code>status:refinement</code> and the coder runs the <a href="#requirements-check">requirements check</a>. With <code>directive:skip-requirements-check</code>, the issue goes straight to <code>status:in-progress</code> and the check is skipped.</li>
+            <li>Once the requirements are clear, the issue becomes <code>status:in-progress</code>. The coder implements it, documents it, and opens a pull request from <code>squadron/issue-&lt;number&gt;</code> whose body contains <code>Closes #&lt;number&gt;</code>.</li>
             <li>Queues the review by applying <code>agent:reviewer</code> to the pull request.</li>
             <li>On <code>agent:coder</code>, fixes the same pull request using the latest review or tester comment, pushes, and re-applies <code>agent:reviewer</code>. It only follows comments posted with <code>SQUADRON_GITHUB_TOKEN</code>, so other people's comments can't steer it.</li>
             <li>If a fix makes no changes, it asks the reviewer for a fresh review instead of failing, once per commit. A second run with no changes on the same commit fails and asks a person to step in.</li>
+            <li>Fixes a pull request at most 3 times for blocking reviews and 2 times for test failures. After that, it comments that it reached the limit and stops: see <a href="#cost-limits">cost limits</a>.</li>
             <li>After a <code>Squadron tester passed</code> comment, it switches to merge mode and test-merges the base branch first:
               <ul>
                 <li>no conflict: it squash-merges the pull request, or enables auto-merge if a direct merge is blocked;</li>
@@ -386,6 +399,13 @@
               </ul>
             </li>
           </ul>
+          <h3 id="coder-docs">Documentation</h3>
+          <p>For every new or changed feature, option, configuration key, environment variable, API or behavior, the coder writes user-facing documentation:</p>
+          <ul>
+            <li>Markdown pages in <code>docs/</code>, with a usage example. The folder is created if it's missing, indexed in <code>docs/README.md</code>, and linked from the root <code>README.md</code>.</li>
+            <li>Doc comments on new or changed public functions, classes and modules.</li>
+          </ul>
+          <p>The <a href="#reviewer">reviewer</a> blocks the pull request if either is missing, or if product docs are written somewhere other than <code>docs/</code>.</p>
           <p class="cant">The agent itself can't push, comment or merge: the workflow does it. It merges only the commit the tester passed, and refuses if the branch changed since. Changes under <code>.github/workflows</code> are discarded, and conflicts there are left to a person.</p>
         </section>
 
@@ -394,7 +414,8 @@
           <h2>Reviewer</h2>
           <p class="role-tag role-tag--reviewer">Triggered by <code>agent:reviewer</code> on a pull request</p>
           <ul>
-            <li>Reviews the code and documentation against the linked issue.</li>
+            <li>Sets the issue to <code>status:review</code>, then reviews the code and documentation against the linked issue.</li>
+            <li>Missing user-facing docs in <code>docs/</code>, product docs written elsewhere, or missing doc comments on new or changed code are blocking findings. See the coder's <a href="#coder-docs">documentation</a> rules.</li>
             <li>Returns a JSON verdict, which the workflow posts as a comment starting with <code>## Squadron automated review</code>.</li>
             <li>No blocking findings: the issue becomes <code>status:testing</code> and the pull request gets <code>agent:tester</code>.</li>
             <li>Blocking findings: the issue goes back to <code>status:in-progress</code> and the pull request gets <code>agent:coder</code>.</li>
@@ -424,14 +445,16 @@
               <thead><tr><th>Label</th><th>On</th><th>Meaning</th></tr></thead>
               <tbody>
                 <tr><td><span class="label label--todo">status:todo</span></td><td>Issue</td><td>Queued for the coder. Applying it starts the issue, or queues it if another one is in progress.</td></tr>
-                <tr><td><span class="label label--progress">status:in-progress</span></td><td>Issue</td><td>The coder is checking, implementing, fixing or merging. Holds the queue.</td></tr>
+                <tr><td><span class="label label--refinement">status:refinement</span></td><td>Issue</td><td>The coder is checking the requirements. Holds the queue.</td></tr>
+                <tr><td><span class="label label--progress">status:in-progress</span></td><td>Issue</td><td>The coder is implementing, fixing or merging. Holds the queue.</td></tr>
+                <tr><td><span class="label label--review">status:review</span></td><td>Issue</td><td>The reviewer is checking the pull request. Holds the queue.</td></tr>
                 <tr><td><span class="label label--testing">status:testing</span></td><td>Issue</td><td>The review passed, the tester is working. Holds the queue.</td></tr>
                 <tr><td><span class="label label--done">status:done</span></td><td>Issue</td><td>The pull request has merged.</td></tr>
                 <tr><td><span class="label label--agent">agent:coder</span></td><td>Pull request</td><td>Queues the coder to fix the pull request, or to merge it after a passing test run.</td></tr>
                 <tr><td><span class="label label--agent">agent:reviewer</span></td><td>Pull request</td><td>Queues a review.</td></tr>
                 <tr><td><span class="label label--agent">agent:tester</span></td><td>Pull request</td><td>Queues testing.</td></tr>
                 <tr><td><span class="label label--directive">directive:skip-requirements-check</span></td><td>Issue</td><td>The coder skips the requirements check.</td></tr>
-                <tr><td><span class="label label--directive">directive:use-model-…</span></td><td>Issue</td><td>All agents use that model for the issue. See <a href="#directives">issue directives</a>.</td></tr>
+                <tr><td><span class="label label--directive">directive:use-model-…</span></td><td>Issue</td><td>All agents use that model for the issue, except the requirements check. See <a href="#directives">issue directives</a>.</td></tr>
               </tbody>
             </table>
           </div>
@@ -444,9 +467,12 @@
 <pre class="codeblock codeblock--diagram"><code><span class="c">issue</span>  status:todo ── pipeline busy ──▶ queue comment, waits
    │ pipeline free
    ▼
-<span class="k">coder</span>  status:in-progress ── requirements missing ──▶ comment + no status
-   │ opens PR squadron/issue-N
-   ▼ agent:reviewer
+<span class="k">coder</span>  status:refinement ── requirements missing ──▶ comment + no status
+   │ requirements clear (or directive:skip-requirements-check, or 2 rounds asked)
+   ▼ status:in-progress
+<span class="k">coder</span>  implements, documents, opens PR squadron/issue-N
+   │ agent:reviewer
+   ▼ status:review
 <span class="k">reviewer</span> ── changes requested ──▶ status:in-progress + agent:coder ──┐
    │ approved                                                   │
    ▼ status:testing + agent:tester                              │
@@ -457,7 +483,7 @@
    │ no conflict: squash-merge
    ▼
 <span class="s">status:done</span> ──▶ next queued issue starts</code></pre>
-          <p>Jobs are serialized per issue and per pull request, so two runs never work on the same item at once.</p>
+          <p>Jobs are serialized per issue and per pull request, so two runs never work on the same item at once. The fix loops are capped: see <a href="#cost-limits">cost limits</a>.</p>
         </section>
 
         <!-- Queue -->
@@ -468,8 +494,8 @@
             Squadron pull request is about to change. When an issue gets <code>status:todo</code>:
           </p>
           <ul>
-            <li>if another open issue is <code>status:in-progress</code> or <code>status:testing</code>, nothing starts, and the new issue gets a comment saying it's queued;</li>
-            <li>otherwise the oldest queued issue starts, which may not be the one you just labeled. A retry (<code>status:todo</code> re-applied to an issue already in progress or testing) goes first.</li>
+            <li>if another open issue has an active status (<code>status:refinement</code>, <code>status:in-progress</code>, <code>status:review</code> or <code>status:testing</code>), nothing starts, and the new issue gets a comment saying it's queued;</li>
+            <li>otherwise the oldest queued issue starts, which may not be the one you just labeled. A retry (<code>status:todo</code> re-applied to an issue with an active status) goes first.</li>
           </ul>
           <p>
             The pipeline frees up when the pull request merges, when a Squadron pull request is closed without merging,
@@ -498,6 +524,7 @@
                 <tr><td>The review</td><td><code>agent:reviewer</code> on the pull request</td></tr>
                 <tr><td>Testing</td><td><code>agent:tester</code> on the pull request</td></tr>
                 <tr><td>The merge, if the branch changed after the tests passed</td><td><code>agent:tester</code> on the pull request</td></tr>
+                <tr><td>The fixes, after the coder reached its round limit</td><td><code>agent:coder</code> after updating the issue (a new budget), or fix it yourself, push, and re-apply <code>agent:reviewer</code></td></tr>
                 <tr><td>A merge-conflict resolution</td><td><code>agent:coder</code>, or resolve them yourself, push, and re-apply <code>agent:reviewer</code></td></tr>
               </tbody>
             </table>
@@ -514,6 +541,40 @@
             add <code>status:todo</code> to queue it again.
           </p>
           <p>Only pull requests from <code>squadron/issue-&lt;number&gt;</code> branches in the same repository are automated. Pull requests you open yourself are left alone.</p>
+        </section>
+
+        <!-- Cost limits -->
+        <section id="cost-limits">
+          <h2>Cost limits</h2>
+          <p>
+            To keep AI costs bounded, the agents can't loop on a pull request for ever. The coder fixes a pull request
+            at most <strong>3 times</strong> for blocking reviews and <strong>2 times</strong> for test failures. Past
+            that, it comments that it reached the limit, runs no fix and queues no agent. The issue keeps the
+            <a href="#queue">pipeline</a> busy, since its pull request is open, and waits for a person:
+          </p>
+          <ul>
+            <li>fix it yourself, push, and re-apply <code>agent:reviewer</code>;</li>
+            <li>or update the issue and re-apply <code>agent:coder</code>, which gives the agents a new budget of rounds;</li>
+            <li>or close the pull request to free the queue.</li>
+          </ul>
+          <p>
+            Each Copilot session also has a time limit, so a stuck agent can't keep spending. A session that runs over
+            fails, and is reported and retried like any other <a href="#failures">failure</a>.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Session</th><th>Time limit</th></tr></thead>
+              <tbody>
+                <tr><td>Requirements check</td><td>15 minutes</td></tr>
+                <tr><td>Implementation</td><td>45 minutes</td></tr>
+                <tr><td>Conflict resolution</td><td>30 minutes</td></tr>
+                <tr><td>Fixes</td><td>30 minutes</td></tr>
+                <tr><td>Review</td><td>20 minutes</td></tr>
+                <tr><td>Tests</td><td>30 minutes</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The <a href="#requirements-check">requirements check</a> is capped too: 2 rounds of questions at most, always on the least expensive listed model.</p>
         </section>
 
         <!-- Workflow limits -->
@@ -607,7 +668,8 @@
             <li><strong>Quality drifts across tickets.</strong> Agents don't remember previous issues or share a picture of the system. In my runs, quality had visibly degraded by the fifth ticket.</li>
             <li><strong>The tester only protects the current issue.</strong> Nothing re-checks what earlier issues assumed unless their tests still cover it.</li>
             <li><strong>One issue at a time.</strong> The queue avoids conflicting pull requests, but a failed issue blocks the others until someone handles it.</li>
-            <li><strong>No questions mid-way.</strong> Apart from the requirements check up front, agents fill gaps with their own guesses.</li>
+            <li><strong>No questions mid-way.</strong> Apart from at most 2 rounds of requirements questions up front, agents fill gaps with their own guesses.</li>
+            <li><strong>Capped fix loops.</strong> A pull request that still fails after 3 review fixes or 2 test fixes waits for a person, and holds the queue meanwhile.</li>
             <li><strong>npm-oriented.</strong> Dependency installation and test setup assume an npm project; other stacks need a custom <code>SQUADRON_TEST_COMMAND</code> and may need workflow changes.</li>
           </ul>
           <p>More on this in <a href="/articles/squadron">Squadron, or why agents don't fix poor requirements</a>, and in the <a href="/squadron/findings/">findings</a> from running Squadron on a real project.</p>
@@ -655,7 +717,11 @@
           </details>
           <details class="faq">
             <summary>Can I use a different model?</summary>
-            <p>Yes, per issue: add one of the <code>directive:use-model-…</code> labels before the issue starts, and all three agents use that model for it. See <a href="#directives">issue directives</a>.</p>
+            <p>Yes, per issue: add one of the <code>directive:use-model-…</code> labels before the issue starts, and all three agents use that model for it. The requirements check still runs on the cheapest listed model. See <a href="#directives">issue directives</a>.</p>
+          </details>
+          <details class="faq">
+            <summary>The coder says it reached the limit. Now what?</summary>
+            <p>The pull request failed review 3 times or tests 2 times. Fix it yourself and re-apply <code>agent:reviewer</code>, or update the issue and re-apply <code>agent:coder</code> for a new budget of rounds. See <a href="#cost-limits">cost limits</a>.</p>
           </details>
           <details class="faq">
             <summary>My project doesn't use npm.</summary>
