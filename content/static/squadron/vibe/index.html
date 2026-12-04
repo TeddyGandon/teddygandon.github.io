@@ -9,7 +9,7 @@
     <title>Squadron Vibe · A desktop app for Squadron repos · by Teddy Gandon</title>
     <meta
       name="description"
-      content="Squadron Vibe is a desktop app for repositories that use Squadron: a board of the agents' pipeline, an issue editor with the repo's docs beside it, a docs browser and a timeline of what Squadron merged."
+      content="Squadron Vibe is a desktop app for repositories that use Squadron: a board of the agents' pipeline, an issue editor with the repo's docs beside it and mockup images the agents build from, a docs browser, a timeline of what Squadron merged and AI Units with a monthly limit."
       id="meta-description"
     />
     <link rel="canonical" href="https://teddygandon.github.io/squadron/vibe/" id="meta-canonical" />
@@ -171,6 +171,7 @@
               <h3>Write issues the agents can act on.</h3>
               <p>The editor uses Squadron's own Feature, Technical task and Bug forms. The coder's requirements check is on the right, so you answer exactly what it asked, and the repo's docs are below it so you can check how things work today.</p>
               <ul class="nope">
+                <li>Attach mockups as images: the agents build the UI from them</li>
                 <li>Reference a docs page in one click</li>
                 <li>Queued and in-progress issues are locked: the agents are reading them</li>
                 <li><code>Ctrl+Enter</code> saves, <code>Esc</code> cancels</li>
@@ -226,11 +227,11 @@
             <div class="feature__text">
               <p class="kicker">AI Consumption</p>
               <h3>Monitor AI costs.</h3>
-              <p>AI Units monitoring at a glance. The costs are monitored from the app.</p>
+              <p>AI Units score the work the agents spent on each issue, weighted by the model's cost tier, so you can compare issues and weeks and keep an eye on the month.</p>
               <ul class="nope">
                 <li>Units per day and per issue, over 7, 30 or 90 days</li>
-                <li>Each step weighted by the model's cost tier</li>
                 <li>See the share spent on fix rounds</li>
+                <li>Set a monthly limit, tracked in the pipeline strip</li>
               </ul>
             </div>
             <figure class="shot">
@@ -256,7 +257,7 @@
             <article class="tile tile--coder">
               <span class="tile__icon" aria-hidden="true">⌂</span>
               <h3>No server</h3>
-              <p>Requests go straight from the app to <code>api.github.com</code>. There's no account and no backend.</p>
+              <p>Requests go straight from the app to <code>api.github.com</code>. There's no account and no backend. Images are stored on the issue itself.</p>
             </article>
             <article class="tile tile--reviewer">
               <span class="tile__icon" aria-hidden="true">◎</span>

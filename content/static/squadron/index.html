@@ -91,7 +91,7 @@
               <li><span class="t-tag t-reviewer">reviewer</span> 1 blocking finding → <code>agent:coder</code></li>
               <li><span class="t-tag t-coder">coder</span> pushed fix → <code>agent:reviewer</code></li>
               <li><span class="t-tag t-reviewer">reviewer</span> verdict <b class="ok">approved</b> → <code>agent:tester</code></li>
-              <li><span class="t-tag t-tester">tester</span> <code>npm run test</code> · 18 passed → <code>agent:coder</code></li>
+              <li><span class="t-tag t-tester">tester</span> <code>npm run test</code> · 18 passed · 3 screenshots on the issue → <code>agent:coder</code></li>
               <li><span class="t-tag t-coder">coder</span> no conflicts · squash-merged PR #43</li>
               <li><span class="t-tag t-human">github</span> issue <code>status:done</code> · next queued issue starts <span class="cursor"></span></li>
             </ol>
@@ -105,7 +105,7 @@
           <header class="block__head">
             <p class="kicker">01 · Pipeline</p>
             <h2>A loop, not a line.</h2>
-            <p>Each agent hands off to the next with a label. When a review or a test fails, the same pull request goes back to the coder. When the tests pass, it goes back to the coder too, this time to merge. One issue at a time, so pull requests don't conflict with each other. The loop has a budget: after 3 rounds of review fixes or 2 of test fixes, the agents stop and a person takes over.</p>
+            <p>Each agent hands off to the next with a label. When a review or a test fails, the same pull request goes back to the coder. When the tests pass, it goes back to the coder too, this time to merge. One issue at a time, so pull requests don't conflict with each other. The loop has a budget: after 2 rounds of review fixes or 1 of test fixes, the agents stop and a person takes over.</p>
           </header>
 
           <figure class="diagram">
@@ -197,6 +197,7 @@
           <div class="labels">
             <p class="labels__title">Directives</p>
             <span class="label label--directive">directive:skip-requirements-check</span>
+            <span class="label label--directive">directive:fast-track</span>
             <span class="label label--directive">directive:use-model-…</span>
           </div>
         </div>
@@ -208,16 +209,16 @@
           <header class="block__head">
             <p class="kicker">02 · Agents</p>
             <h2>Same model. Different eyes.</h2>
-            <p>All three run on the same model, picked per issue; only the requirements check always runs on the cheapest one. The idea I wanted to test: give each role a different view of the work and clear limits, so they check each other instead of agreeing with themselves.</p>
+            <p>By default all three run on the same model, picked per issue; the requirements check and the fixes run on the cheapest one, and each role can get a model of its own. The idea I wanted to test: give each role a different view of the work and clear limits, so they check each other instead of agreeing with themselves.</p>
           </header>
 
           <div class="bento">
             <article class="tile tile--coder">
               <span class="tile__icon" aria-hidden="true">&lt;/&gt;</span>
               <h3>Coder</h3>
-              <p>Checks the requirements first, then implements the issue, documents it in <code>docs/</code> and opens the pull request. Fixes it when it comes back, and merges it once the tests pass.</p>
+              <p>Checks the requirements first, then implements the issue, documents it in <code>docs/</code> and opens the pull request. Treats mockups as requirements and compares its screens with them. Fixes the pull request when it comes back, and merges it once the tests pass.</p>
               <ul class="nope">
-                <li>Won't start on an issue with blocking gaps</li>
+                <li>No question a default can settle, 5 at most</li>
                 <li>Asks 2 rounds of questions at most, then builds it as written</li>
                 <li>Merges only the exact commit the tester passed</li>
               </ul>
@@ -225,8 +226,9 @@
             <article class="tile tile--reviewer">
               <span class="tile__icon" aria-hidden="true">◎</span>
               <h3>Reviewer</h3>
-              <p>Reads the diff against the issue: code, docs, security, architecture. Missing docs block approval. Returns a JSON verdict.</p>
+              <p>Reads the diff against the issue and its mockups: code, docs, security, architecture. Missing docs block approval. After a fix, reviews only what changed. Returns a JSON verdict.</p>
               <ul class="nope">
+                <li>No AI review for docs-only or fast-track pull requests</li>
                 <li>Edits a single file? The run fails.</li>
                 <li>No valid verdict? The run fails.</li>
               </ul>
@@ -234,7 +236,7 @@
             <article class="tile tile--tester">
               <span class="tile__icon" aria-hidden="true">✓</span>
               <h3>Tester</h3>
-              <p>Writes and runs tests from the issue alone. The workflow runs the tests again itself, then hands the pull request back to the coder to merge.</p>
+              <p>Writes and runs tests from the issue alone, and posts screenshots of the UI on the issue. The workflow runs the tests again itself, then hands the pull request back to the coder to merge.</p>
               <ul class="nope">
                 <li>No README, PR description or summaries</li>
                 <li>Never weakens tests or touches product code</li>
@@ -280,8 +282,9 @@
               <li><b>Run</b> <em>Actions → Squadron Setup</em>. It creates the labels and checks the secrets, and it's safe to run again.</li>
               <li><b>Open an issue</b> from a form, and add <code>status:todo</code> when it's ready.</li>
             </ol>
+            <p class="setup__note">Works with JavaScript/TypeScript, Python, C#/.NET and Java projects: Squadron detects the stack, installs the dependencies and picks the test command. <a href="/squadron/docs/#languages">Supported languages →</a></p>
             <p class="setup__note">Later, <em>Actions → Squadron Update</em> pulls the latest Squadron workflows, scripts, skills and docs from the template, leaves your own <code>.github/</code> files alone, and re-runs the setup to sync the labels. <a href="/squadron/docs/">Read the full docs →</a></p>
-            <p class="setup__note">Rather not juggle labels on github.com? <a href="/squadron/vibe/">Squadron Vibe</a> is a desktop app for your Squadron repos: board, issue editor, docs and timeline. <a href="/squadron/vibe/">See the app →</a></p>
+            <p class="setup__note">Rather not juggle labels on github.com? <a href="/squadron/vibe/">Squadron Vibe</a> is a desktop app for your Squadron repos: board, issue editor with mockup images, docs, timeline and AI Units. <a href="/squadron/vibe/">See the app →</a></p>
             <p class="setup__note">Shipped something with it? <a href="/squadron/docs/#badge"><img class="setup__badge" src="/squadron/badge.svg" alt="Made with Squadron" width="163" height="20" /></a> <a href="/squadron/docs/#badge">Get the badge →</a></p>
           </div>
 
@@ -292,8 +295,9 @@
 <span class="k">SQUADRON_GITHUB_TOKEN</span>  = <span class="s">github_pat_…</span>  <span class="c"># never given to an agent</span>
 
 <span class="c"># variables: optional</span>
-<span class="k">SQUADRON_TEST_COMMAND</span>  = <span class="s">"npm run test"</span>
-<span class="k">SQUADRON_TEST_PATHS</span>    = <span class="s">"**/*.test.*,**/*.spec.*"</span></code></pre>
+<span class="k">SQUADRON_TEST_COMMAND</span>  = <span class="s">"npm run test"</span>  <span class="c"># default: the stack's</span>
+<span class="k">SQUADRON_TESTER_MODEL</span>  = <span class="s">"gpt-5.6-luna"</span>  <span class="c"># a model per role</span>
+<span class="k">SQUADRON_MAX_REVIEW_FIX_ROUNDS</span> = <span class="s">"2"</span></code></pre>
           </div>
         </div>
       </section>

@@ -9,7 +9,7 @@
     <title>Docs · Squadron · by Teddy Gandon</title>
     <meta
       name="description"
-      content="Squadron documentation: setup, issue forms, the requirements check, the coder, reviewer and tester agents, labels, issue directives, the issue queue, cost limits, configuration, failures, updates and security boundaries."
+      content="Squadron documentation: setup, supported languages, issue forms, mockups, the requirements check, the coder, reviewer and tester agents, screenshots, labels, issue directives, the issue queue, cost limits, configuration, failures, updates and security boundaries."
       id="meta-description"
     />
     <link rel="canonical" href="https://teddygandon.github.io/squadron/docs/" id="meta-canonical" />
@@ -55,11 +55,13 @@
               <a href="#secrets">Secrets</a>
               <a href="#setup-workflow">Setup workflow</a>
               <a href="#variables">Variables</a>
+              <a href="#languages">Supported languages</a>
               <a href="#branch-protection">Branch protection</a>
             </details>
             <details class="toc__section">
               <summary class="toc__group">Writing issues</summary>
               <a href="#issue-forms">Issue forms</a>
+              <a href="#mockups">Mockups</a>
               <a href="#requirements-check">Requirements check</a>
               <a href="#requirements-helper">Requirements helper</a>
               <a href="#directives">Issue directives</a>
@@ -69,6 +71,7 @@
               <a href="#coder">Coder</a>
               <a href="#reviewer">Reviewer</a>
               <a href="#tester">Tester</a>
+              <a href="#screenshots">Screenshots</a>
             </details>
             <details class="toc__section">
               <summary class="toc__group">Reference</summary>
@@ -77,6 +80,7 @@
               <a href="#queue">One issue at a time</a>
               <a href="#failures">Failures and retries</a>
               <a href="#cost-limits">Cost limits</a>
+              <a href="#credits">Saving credits</a>
               <a href="#workflow-limits">What agents can't change</a>
               <a href="#updating">Updating</a>
               <a href="#security">Security boundaries</a>
@@ -126,8 +130,8 @@
           <ol class="flow">
             <li><b>You</b> write an issue from a form and add <code>status:todo</code> when it's ready. The issue is queued: Squadron works on <a href="#queue">one issue at a time</a>.</li>
             <li><b>The coder</b> checks the requirements while the issue is <code>status:refinement</code>. If something blocking is missing, it asks on the issue and stops. Otherwise the issue becomes <code>status:in-progress</code>, and the coder implements it, <a href="#coder-docs">documents it</a> and opens a pull request.</li>
-            <li><b>The reviewer</b> reads the diff against the issue and posts a verdict. Approved: on to the tester. Changes needed: back to the coder.</li>
-            <li><b>The tester</b> writes tests from the issue alone. The workflow runs the test command. Passing or failing, the pull request goes back to the coder.</li>
+            <li><b>The reviewer</b> reads the diff against the issue and posts a verdict. Approved: on to the tester. Changes needed: back to the coder. Documentation-only pull requests and <code>directive:fast-track</code> issues skip the AI review.</li>
+            <li><b>The tester</b> writes tests from the issue alone and, when the issue changes a UI, posts <a href="#screenshots">screenshots</a> on the issue. The workflow runs the test command. Passing or failing, the pull request goes back to the coder.</li>
             <li><b>The coder</b> merges after a passing run. If the pull request conflicts with its base branch, it resolves the conflicts first and sends it back through review and testing.</li>
             <li><b>GitHub</b> reports the merge, the issue becomes <code>status:done</code> and the next queued issue starts.</li>
           </ol>
@@ -202,11 +206,45 @@
             <table>
               <thead><tr><th>Variable</th><th>Default</th><th>Purpose</th></tr></thead>
               <tbody>
-                <tr><td><code>SQUADRON_TEST_COMMAND</code></td><td><code>npm run test</code></td><td>The command the workflow runs as the merge gate.</td></tr>
-                <tr><td><code>SQUADRON_TEST_PATHS</code></td><td><code>**/*.test.*,**/*.spec.*</code></td><td>Comma-separated git glob patterns for test files, anywhere in the repository. Only matching files (plus npm manifests) are committed by the tester.</td></tr>
+                <tr><td><code>SQUADRON_TEST_COMMAND</code></td><td>The detected stack's</td><td>The command the workflow runs as the merge gate. See <a href="#languages">supported languages</a>.</td></tr>
+                <tr><td><code>SQUADRON_TEST_PATHS</code></td><td>The detected stack's</td><td>Comma-separated git glob patterns for test files, anywhere in the repository. Only matching files (plus the stack's manifests and lockfiles) are committed by the tester.</td></tr>
+                <tr><td><code>SQUADRON_CODER_MODEL</code><br /><code>SQUADRON_REVIEWER_MODEL</code><br /><code>SQUADRON_TESTER_MODEL</code></td><td>Copilot's default model</td><td>The model a role uses when the issue has no <code>directive:use-model-…</code> label, for example a low-cost model for the tester. Each must be listed in <code>.github/squadron-models.txt</code>.</td></tr>
+                <tr><td><code>SQUADRON_FIX_MODEL</code></td><td>The cheapest listed model</td><td>The model the coder uses to fix review findings and test failures when the issue has no model label. Set it to the coder's model if fixes on the cheap model don't succeed often enough.</td></tr>
+                <tr><td><code>SQUADRON_MAX_REVIEW_FIX_ROUNDS</code></td><td><code>2</code></td><td>How many times the coder fixes blocking reviews on one pull request before a person must step in. See <a href="#cost-limits">cost limits</a>.</td></tr>
+                <tr><td><code>SQUADRON_MAX_TEST_FIX_ROUNDS</code></td><td><code>1</code></td><td>How many times the coder fixes test failures on one pull request before a person must step in.</td></tr>
+                <tr><td><code>SQUADRON_SKIP_REVIEW_MAX_LINES</code></td><td><code>0</code> (off)</td><td>Pull requests that change at most this many lines (added plus deleted) skip the AI review and go straight to the tester.</td></tr>
               </tbody>
             </table>
           </div>
+        </section>
+
+        <!-- Supported languages -->
+        <section id="languages">
+          <h2>Supported languages</h2>
+          <p>
+            Squadron detects the project's languages from the files at the repository root. The tester sets up the
+            toolchain, installs the dependencies, and picks the test command and test file patterns. Several languages
+            can be combined, for example a Python API with a JavaScript front end: their test commands then run one
+            after the other.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Language</th><th>Detected from</th><th>Default test command</th><th>Default test files</th></tr></thead>
+              <tbody>
+                <tr><td>JavaScript / TypeScript</td><td><code>package.json</code></td><td><code>npm run test</code></td><td><code>**/*.test.*</code>, <code>**/*.spec.*</code></td></tr>
+                <tr><td>Python</td><td><code>pyproject.toml</code>, <code>setup.py</code>, <code>setup.cfg</code>, <code>Pipfile</code>, <code>requirements*.txt</code></td><td><code>python -m pytest</code></td><td><code>**/test_*.py</code>, <code>**/*_test.py</code>, <code>**/tests/**</code>, <code>**/conftest.py</code></td></tr>
+                <tr><td>C# / .NET</td><td><code>*.sln</code>, <code>*.slnx</code>, <code>*.csproj</code></td><td><code>dotnet test</code></td><td>Test projects: <code>**/*Tests/**</code>, <code>**/*.Tests/**</code>, <code>**/tests/**</code>, …</td></tr>
+                <tr><td>Java (Maven)</td><td><code>pom.xml</code></td><td><code>mvn -B -ntp test</code> (<code>./mvnw</code> when present)</td><td><code>**/src/test/**</code></td></tr>
+                <tr><td>Java (Gradle)</td><td><code>build.gradle(.kts)</code>, <code>settings.gradle(.kts)</code></td><td><code>./gradlew test</code> (or <code>gradle test</code>)</td><td><code>**/src/test/**</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li><strong>Versions</strong>: Python uses <code>.python-version</code> (else 3.12). .NET uses <code>global.json</code>, else the newest <code>net&lt;N&gt;.0</code> target framework. Java uses <code>.java-version</code>, <code>.sdkmanrc</code>, or the Java version in <code>pom.xml</code> or the Gradle build (else 21). Add these files to pin a version.</li>
+            <li><strong>Python dependencies</strong> are installed with uv (<code>uv.lock</code>), Poetry (<code>poetry.lock</code>), Pipenv (<code>Pipfile</code>), or pip (<code>requirements*.txt</code>, and the package itself with its <code>dev</code>/<code>test</code> extras).</li>
+            <li><strong>Build outputs</strong> (<code>bin/</code>, <code>obj/</code>, <code>target/</code>, <code>build/</code>, <code>.venv/</code>, <code>__pycache__/</code>, <code>node_modules/</code>) are never committed by the agents. Add them to your <code>.gitignore</code> too.</li>
+            <li>When the project lives in a subfolder, or has several solutions, set <code>SQUADRON_TEST_COMMAND</code>, for example <code>cd backend &amp;&amp; python -m pytest</code>.</li>
+          </ul>
         </section>
 
         <!-- Branch protection -->
@@ -272,10 +310,43 @@
           <ul>
             <li>Write observable acceptance criteria: inputs, outputs, messages, files, exit codes, UI states.</li>
             <li>Say what must <em>not</em> change, especially behavior delivered by earlier issues.</li>
-            <li>Describe mockups and screenshots in text: an image the agent can't interpret is a missing requirement.</li>
+            <li>Give the agents <a href="#mockups">mockups</a> for UI work, and say which one shows which screen or state.</li>
             <li>Make the choices: "A or B?" and "TBD" will stop the coder.</li>
             <li>If the work needs a GitHub Actions workflow, say a person will add it, or scope it out: see <a href="#workflow-limits">what agents can't change</a>.</li>
+            <li>Add an <code>AGENTS.md</code> or <code>.github/copilot-instructions.md</code> with your conventions: the agents read it, which saves both questions and exploration.</li>
           </ul>
+        </section>
+
+        <!-- Mockups -->
+        <section id="mockups">
+          <h2>Mockups</h2>
+          <p>Give the agents mockups and designs in either of two ways:</p>
+          <ul>
+            <li><strong>Commit them to the repository</strong> and reference them in the issue by their path.</li>
+            <li>
+              <strong>Attach them to the issue as images</strong>, without committing anything: in
+              <a href="/squadron/vibe/docs/#artifacts">Squadron Vibe</a>, add them in the issue form's
+              <strong>Artifacts</strong> block. Each image is stored on the issue as an HTML
+              <a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/using-artifacts-with-issues" target="_blank" rel="noopener noreferrer">issue artifact</a>
+              that contains it. Before each agent runs, Squadron saves these images to the agent's working folder
+              (<code>.squadron/issue-images/</code>, never committed) and lists them in its instructions with their
+              names and alt text. Give each image a name and alt text that say which screen or state it shows.
+            </li>
+          </ul>
+          <p>Every agent uses them:</p>
+          <ul>
+            <li>The <a href="#requirements-check">requirements check</a> reads them instead of asking about what they show.</li>
+            <li>The <a href="#coder">coder</a> treats mockups as requirements. It lists each screen's layout, texts and states before coding, and reuses the project's components. When the app can run, it compares a screenshot of its result with the mockup and fixes the differences.</li>
+            <li>The <a href="#reviewer">reviewer</a> checks that every element and text in the mockups is implemented.</li>
+            <li>The <a href="#tester">tester</a> takes its <a href="#screenshots">screenshots</a> at the mockup's size, of the same screens.</li>
+          </ul>
+          <p>
+            For the best results, say in the issue which mockup (or page) shows which screen or state, and which source
+            wins if the mockup and the text disagree.
+          </p>
+          <div class="callout callout--warn">
+            <p>Links to Figma, Google Drive or other private sites can't be opened by the agents, nor can images pasted into the issue body on github.com. Export the frames, then commit them or attach them as images. Issue artifacts are a GitHub preview feature: if GitHub can't list them, the run continues without the images and shows a warning.</p>
+          </div>
         </section>
 
         <!-- Requirements check -->
@@ -283,21 +354,33 @@
           <h2>Requirements check</h2>
           <p>
             Before writing any code, the coder runs the <code>squadron-requirements-checker</code> skill on the issue
-            title and body, and researches the repository for anything the issue mentions. A gap is
-            <strong>blocking</strong> only if:
+            title and body and its <a href="#mockups">mockups</a>, and researches the repository for anything the issue
+            mentions.
+          </p>
+          <p>
+            <strong>Defaults first.</strong> Anything the repository, the mockups or common practice settle (names,
+            styling, message wording, empty states, formats and similar details) gets a default instead of a question.
+            A gap is <strong>blocking</strong> only if no defensible default exists and:
           </p>
           <ul>
             <li>two reasonable engineers could implement it in materially different ways, with no basis to choose;</li>
             <li>the tester couldn't decide pass or fail from the issue alone;</li>
             <li>it conflicts with the repository or with itself in a way that changes the result;</li>
-            <li>it depends on information the agents can't access, like a private link or an image with no text description;</li>
+            <li>it depends on information the agents can't access, like a private link;</li>
             <li>it needs work the agents aren't allowed to deliver, like a file under <code>.github/workflows</code>, unless the issue marks that part out of scope or manual.</li>
           </ul>
           <p>
-            Conventional choices that follow the repository's existing patterns are not blocking. When the issue is
-            not ready, the coder posts a comment starting with <code>## Squadron requirements check</code> listing
-            each question and removes the issue's status label without implementing anything. The issue leaves the
-            queue, and the next queued issue starts.
+            The check asks <strong>at most 5 questions</strong>, each explaining why no default works. A question that
+            comes with a proposed answer becomes a default instead. The defaults it chooses are posted on the issue as
+            <code>Squadron coder assumptions</code> and listed in the pull request: correct one by writing the right
+            behavior in the issue body.
+          </p>
+          <p>
+            When the issue is not ready, the coder posts a comment starting with
+            <code>## Squadron requirements check</code> listing each question and removes the issue's status label
+            without implementing anything. The issue leaves the queue, and the next queued issue starts. When it is
+            ready, the coder receives the files and decisions the check found, so it doesn't research the repository
+            again.
           </p>
           <div class="callout">
             <p><strong>To continue:</strong> answer the questions in the issue <em>body</em> (not in a comment), then add <code>status:todo</code> again.</p>
@@ -320,11 +403,16 @@
     {
       "topic": "Error handling",
       "question": "What should the export do when the list is empty?",
-      "reason": "The tester can't decide pass or fail without it."
+      "reason": "The tester can't decide pass or fail without it.",
+      "why_no_default": "The repository has no export yet, and an empty file or an error are both reasonable."
     }
-  ]
+  ],
+  "assumptions": [
+    { "topic": "File name", "assumption": "Name the file pantry-YYYY-MM-DD.csv, like the existing JSON export." }
+  ],
+  "relevant_files": ["src/export/json.ts", "src/pages/Pantry.vue"]
 }</code></pre>
-          <p>To skip the check for one issue, add <code>directive:skip-requirements-check</code> before it starts: see <a href="#directives">issue directives</a>.</p>
+          <p>To skip the check for one issue, add <code>directive:skip-requirements-check</code> or <code>directive:fast-track</code> before it starts: see <a href="#directives">issue directives</a>.</p>
         </section>
 
         <!-- Requirements helper -->
@@ -351,7 +439,8 @@
               <thead><tr><th>Label</th><th>Effect</th></tr></thead>
               <tbody>
                 <tr><td><span class="label label--directive">directive:skip-requirements-check</span></td><td>The coder implements the issue directly, without the <a href="#requirements-check">requirements check</a>.</td></tr>
-                <tr><td><span class="label label--directive">directive:use-model-&lt;model&gt;-cost-&lt;tier&gt;</span></td><td>Every agent (coder, reviewer and tester) runs Copilot with that model instead of the default for implementation, review, testing and fixes. The <a href="#requirements-check">requirements check</a> ignores it.</td></tr>
+                <tr><td><span class="label label--directive">directive:fast-track</span></td><td>For small, well-specified tasks. The coder implements the issue without the requirements check, and every review is skipped: the pull request goes straight to the tester, whose test run still gates the merge.</td></tr>
+                <tr><td><span class="label label--directive">directive:use-model-&lt;model&gt;-cost-&lt;tier&gt;</span></td><td>Every agent (coder, reviewer and tester) runs Copilot with that model for implementation, review, testing and fixes, instead of the role's <a href="#variables">model variable</a> or Copilot's default. The <a href="#requirements-check">requirements check</a> ignores it.</td></tr>
               </tbody>
             </table>
           </div>
@@ -360,7 +449,8 @@
             The models come from <code>.github/squadron-models.txt</code>, which lists models included in Copilot Pro.
             The cost tier is the model's relative price per 1M output tokens, from GitHub's pricing: <strong>low</strong>
             under $2, <strong>medium</strong> $2 to $8, <strong>high</strong> over $8. The requirements check always
-            uses the first <code>low</code> model listed, so keep the cheapest model first.
+            uses the first <code>low</code> model listed, and so do the coder's fixes unless the issue has a model label
+            or <code>SQUADRON_FIX_MODEL</code> is set, so keep the cheapest model first.
           </p>
           <div class="table-wrap">
             <table>
@@ -386,12 +476,14 @@
           <h2>Coder</h2>
           <p class="role-tag role-tag--coder">Triggered by <code>status:todo</code> on an issue, or <code>agent:coder</code> on a pull request</p>
           <ul>
-            <li>When the issue's turn comes in the <a href="#queue">queue</a>, it becomes <code>status:refinement</code> and the coder runs the <a href="#requirements-check">requirements check</a>. With <code>directive:skip-requirements-check</code>, the issue goes straight to <code>status:in-progress</code> and the check is skipped.</li>
-            <li>Once the requirements are clear, the issue becomes <code>status:in-progress</code>. The coder implements it, documents it, and opens a pull request from <code>squadron/issue-&lt;number&gt;</code> whose body contains <code>Closes #&lt;number&gt;</code>.</li>
+            <li>When the issue's turn comes in the <a href="#queue">queue</a>, it becomes <code>status:refinement</code> and the coder runs the <a href="#requirements-check">requirements check</a>. With <code>directive:skip-requirements-check</code> or <code>directive:fast-track</code>, the issue goes straight to <code>status:in-progress</code> and the check is skipped.</li>
+            <li>Once the requirements are clear, the issue becomes <code>status:in-progress</code>. The coder implements it from the files and decisions the check found, documents it, and opens a pull request from <code>squadron/issue-&lt;number&gt;</code> whose body contains <code>Closes #&lt;number&gt;</code> and lists the assumptions it made.</li>
+            <li>Treats <a href="#mockups">mockups</a> as requirements: it lists each screen's layout, texts and states, reuses the project's components, and, when the app can run, compares a screenshot of its result with the mockup and fixes the differences.</li>
             <li>Queues the review by applying <code>agent:reviewer</code> to the pull request.</li>
             <li>On <code>agent:coder</code>, fixes the same pull request using the latest review or tester comment, pushes, and re-applies <code>agent:reviewer</code>. It only follows comments posted with <code>SQUADRON_GITHUB_TOKEN</code>, so other people's comments can't steer it.</li>
             <li>If a fix makes no changes, it asks the reviewer for a fresh review instead of failing, once per commit. A second run with no changes on the same commit fails and asks a person to step in.</li>
-            <li>Fixes a pull request at most 3 times for blocking reviews and 2 times for test failures. After that, it comments that it reached the limit and stops: see <a href="#cost-limits">cost limits</a>.</li>
+            <li>Fixes run on the least expensive listed model, unless the issue has a model label or <code>SQUADRON_FIX_MODEL</code> is set.</li>
+            <li>Fixes a pull request at most 2 times for blocking reviews and once for test failures (by default). After that, it comments that it reached the limit and stops: see <a href="#cost-limits">cost limits</a>.</li>
             <li>After a <code>Squadron tester passed</code> comment, it switches to merge mode and test-merges the base branch first:
               <ul>
                 <li>no conflict: it squash-merges the pull request, or enables auto-merge if a direct merge is blocked;</li>
@@ -414,12 +506,14 @@
           <h2>Reviewer</h2>
           <p class="role-tag role-tag--reviewer">Triggered by <code>agent:reviewer</code> on a pull request</p>
           <ul>
-            <li>Sets the issue to <code>status:review</code>, then reviews the code and documentation against the linked issue.</li>
+            <li>Sets the issue to <code>status:review</code>, then reviews the code and documentation against the linked issue, and checks that every element and text in its <a href="#mockups">mockups</a> is implemented.</li>
+            <li>After a fix, reviews only what changed since its last review and checks that its findings were resolved.</li>
             <li>Missing user-facing docs in <code>docs/</code>, product docs written elsewhere, or missing doc comments on new or changed code are blocking findings. See the coder's <a href="#coder-docs">documentation</a> rules.</li>
             <li>Returns a JSON verdict, which the workflow posts as a comment starting with <code>## Squadron automated review</code>.</li>
             <li>No blocking findings: the issue becomes <code>status:testing</code> and the pull request gets <code>agent:tester</code>.</li>
             <li>Blocking findings: the issue goes back to <code>status:in-progress</code> and the pull request gets <code>agent:coder</code>.</li>
             <li>Never blocks for a missing workflow change or a requirement only a workflow can meet (CI, tagging, releases, deployments): it lists those as a manual follow-up.</li>
+            <li>Skipped, with the pull request approved, when the issue has <code>directive:fast-track</code>, when the pull request only changes documentation (<code>docs/</code> and <code>.md</code>, <code>.mdx</code>, <code>.rst</code>, <code>.adoc</code> files), or when it changes at most <code>SQUADRON_SKIP_REVIEW_MAX_LINES</code> lines. The approval comment names the reason.</li>
           </ul>
           <p class="cant">Read-only: the run fails if it changes a file, or if its answer has no valid verdict.</p>
         </section>
@@ -430,11 +524,33 @@
           <p class="role-tag role-tag--tester">Triggered by <code>agent:tester</code> on a pull request</p>
           <ul>
             <li>Uses only the issue title and body as its requirements: no docs, pull request description, review comments or agent summaries. It reads code and existing tests only to find setup and entry points.</li>
-            <li>Adds or updates tests matching <code>SQUADRON_TEST_PATHS</code>, and makes sure <code>SQUADRON_TEST_COMMAND</code> works, adding a missing npm script or test dependency if needed. If existing tests already cover the issue, it may change nothing.</li>
-            <li>The workflow commits only test files and npm manifest and lockfile changes, discards everything else, reinstalls dependencies and runs the command itself.</li>
+            <li>Sets up the <a href="#languages">detected stack</a> and installs its dependencies first.</li>
+            <li>Adds or updates tests matching <code>SQUADRON_TEST_PATHS</code>, and makes sure <code>SQUADRON_TEST_COMMAND</code> works, adding a missing test script, runner, test project or test dependency if needed. If existing tests already cover the issue, it may change nothing.</li>
+            <li>When the issue changes a UI, starts the application and takes <a href="#screenshots">screenshots</a>.</li>
+            <li>Later runs on the same pull request rerun the tests it already wrote instead of writing them again.</li>
+            <li>The workflow commits only test files and the stack's manifest and lockfile changes, discards everything else, reinstalls dependencies and runs the command itself.</li>
             <li>Success: a <code>Squadron tester passed on commit &lt;sha&gt;</code> comment and <code>agent:coder</code> on the pull request, so the <a href="#coder">coder</a> merges that commit. Failure: a comment with the last 80 log lines (starting with <code>Squadron tester failed</code>), the issue back to <code>status:in-progress</code>, and <code>agent:coder</code> on the pull request.</li>
           </ul>
           <p class="cant">Never weakens tests, uses a no-op command, changes product code, or merges.</p>
+        </section>
+
+        <!-- Screenshots -->
+        <section id="screenshots">
+          <h2>Screenshots</h2>
+          <p>
+            When an issue changes a user interface, the <a href="#tester">tester</a> starts the application and takes
+            screenshots of the screens the acceptance criteria describe, at the size of the <a href="#mockups">mockups</a>
+            when there are some. They're posted on the issue in a <code>Squadron tester screenshots</code> comment, with
+            one caption per screenshot and whether the tests passed, and the tester's pull request comment links to it.
+            They're taken again when the pull request changes.
+          </p>
+          <p>
+            The images are stored on a <code>squadron-screenshots</code> branch that Squadron creates and never merges,
+            and are kept for 30 days as a workflow artifact. Screenshots never fail the tester.
+          </p>
+          <div class="callout callout--warn">
+            <p>Deleting the <code>squadron-screenshots</code> branch breaks the images in old comments. If a branch protection rule blocks pushes to it, only the workflow artifact is available. Pushes to it may trigger your own workflows that listen to every branch.</p>
+          </div>
         </section>
 
         <!-- Labels -->
@@ -454,6 +570,7 @@
                 <tr><td><span class="label label--agent">agent:reviewer</span></td><td>Pull request</td><td>Queues a review.</td></tr>
                 <tr><td><span class="label label--agent">agent:tester</span></td><td>Pull request</td><td>Queues testing.</td></tr>
                 <tr><td><span class="label label--directive">directive:skip-requirements-check</span></td><td>Issue</td><td>The coder skips the requirements check.</td></tr>
+                <tr><td><span class="label label--directive">directive:fast-track</span></td><td>Issue</td><td>No requirements check and no AI review; the tests still gate the merge.</td></tr>
                 <tr><td><span class="label label--directive">directive:use-model-…</span></td><td>Issue</td><td>All agents use that model for the issue, except the requirements check. See <a href="#directives">issue directives</a>.</td></tr>
               </tbody>
             </table>
@@ -468,13 +585,13 @@
    │ pipeline free
    ▼
 <span class="k">coder</span>  status:refinement ── requirements missing ──▶ comment + no status
-   │ requirements clear (or directive:skip-requirements-check, or 2 rounds asked)
+   │ requirements clear (or skip / fast-track directive, or 2 rounds asked)
    ▼ status:in-progress
 <span class="k">coder</span>  implements, documents, opens PR squadron/issue-N
    │ agent:reviewer
    ▼ status:review
 <span class="k">reviewer</span> ── changes requested ──▶ status:in-progress + agent:coder ──┐
-   │ approved                                                   │
+   │ approved (or skipped: fast-track, docs only, small PR)     │
    ▼ status:testing + agent:tester                              │
 <span class="k">tester</span>  ── tests failed ──▶ status:in-progress + agent:coder ───────┤
    │ tests pass: agent:coder                                    │
@@ -548,7 +665,8 @@
           <h2>Cost limits</h2>
           <p>
             To keep AI costs bounded, the agents can't loop on a pull request for ever. The coder fixes a pull request
-            at most <strong>3 times</strong> for blocking reviews and <strong>2 times</strong> for test failures. Past
+            at most <strong>2 times</strong> for blocking reviews and <strong>once</strong> for test failures (change
+            these with <code>SQUADRON_MAX_REVIEW_FIX_ROUNDS</code> and <code>SQUADRON_MAX_TEST_FIX_ROUNDS</code>). Past
             that, it comments that it reached the limit, runs no fix and queues no agent. The issue keeps the
             <a href="#queue">pipeline</a> busy, since its pull request is open, and waits for a person:
           </p>
@@ -575,6 +693,22 @@
             </table>
           </div>
           <p>The <a href="#requirements-check">requirements check</a> is capped too: 2 rounds of questions at most, always on the least expensive listed model.</p>
+        </section>
+
+        <!-- Saving credits -->
+        <section id="credits">
+          <h2>Saving credits</h2>
+          <p>Every Copilot session spends credits. Squadron keeps the number of sessions, and their price, down:</p>
+          <ul>
+            <li><strong>Defaults first.</strong> The <a href="#requirements-check">requirements check</a> settles details itself and asks at most 5 questions, so fewer issues need a second run.</li>
+            <li><strong>No repeated research.</strong> The coder gets the files and decisions the requirements check found. An <code>AGENTS.md</code> or <code>.github/copilot-instructions.md</code> with your conventions saves both questions and exploration.</li>
+            <li><strong>Incremental reviews.</strong> After a fix, the reviewer reviews only what changed since its last review.</li>
+            <li><strong>Tests are written once.</strong> After a fix, the tester reruns the tests it already wrote instead of starting a new session.</li>
+            <li><strong>Cheap fixes.</strong> Review and test fixes run on the least expensive listed model unless <code>SQUADRON_FIX_MODEL</code> or a model label says otherwise.</li>
+            <li><strong>Cheaper roles.</strong> Set <code>SQUADRON_TESTER_MODEL</code> or <code>SQUADRON_REVIEWER_MODEL</code> to a low-cost model: see <a href="#variables">variables</a>.</li>
+            <li><strong>No AI review when it adds little.</strong> Documentation-only pull requests, and pull requests up to <code>SQUADRON_SKIP_REVIEW_MAX_LINES</code> changed lines, go straight to the tester.</li>
+            <li><strong>Fast track for small tasks.</strong> <code>directive:fast-track</code> skips both the requirements check and the AI review: see <a href="#directives">issue directives</a>.</li>
+          </ul>
         </section>
 
         <!-- Workflow limits -->
@@ -622,6 +756,8 @@
             <li>Agent changes under <code>.github/workflows</code> are discarded before publishing.</li>
             <li>The coder only follows Squadron comments posted with <code>SQUADRON_GITHUB_TOKEN</code>, and merges only on a <code>Squadron tester passed</code> comment from that token, and only the commit it names. Other users' comments or later pushes can't trigger a merge of untested code.</li>
             <li>Agents only switch to models listed in <code>.github/squadron-models.txt</code>; other model labels are ignored.</li>
+            <li>Mockups, committed or attached as images, are treated as requirements data, like the issue body. Agent working files (issue images, screenshots) live in <code>.squadron/</code> and are never committed.</li>
+            <li>Screenshots are pushed only to the <code>squadron-screenshots</code> branch, which is never merged.</li>
             <li>The review is model-generated: treat it as automation feedback, not a substitute for required human review.</li>
             <li>An issue becomes <code>status:done</code> only after its pull request actually merges.</li>
           </ul>
@@ -652,7 +788,10 @@
                 <tr><td><code>.github/scripts/set-agent-label.sh</code></td><td>Clears <code>agent:*</code> labels and optionally adds one, which starts the next agent.</td></tr>
                 <tr><td><code>.github/scripts/extract-requirements-report.py</code></td><td>Extracts the requirements verdict and renders the questions comment.</td></tr>
                 <tr><td><code>.github/scripts/extract-review-report.py</code></td><td>Extracts the review verdict and renders the review comment.</td></tr>
-                <tr><td><code>.github/scripts/install-dependencies.sh</code></td><td>Runs <code>npm ci</code> or <code>npm install</code> when there's a <code>package.json</code>.</td></tr>
+                <tr><td><code>.github/scripts/detect-stack.sh</code></td><td>Detects the stacks at the repository root and sets the default test command, test file patterns and test setup files. Keeps build outputs out of git.</td></tr>
+                <tr><td><code>.github/scripts/install-dependencies.sh</code></td><td>Installs the dependencies of every detected stack: npm, uv, Poetry, Pipenv or pip, <code>dotnet restore</code>, Maven or Gradle.</td></tr>
+                <tr><td><code>.github/scripts/fetch-issue-images.sh</code></td><td>Saves the images attached to the issue as artifacts to <code>.squadron/issue-images/</code> and lists them for the agents. Best effort: a failure is only a warning.</td></tr>
+                <tr><td><code>.github/scripts/publish-screenshots.sh</code></td><td>Pushes the tester's screenshots to the <code>squadron-screenshots</code> branch and comments them on the issue.</td></tr>
                 <tr><td><code>.github/skills/squadron-requirements-checker/</code></td><td>What makes an issue ready, and the JSON verdict.</td></tr>
                 <tr><td><code>.github/skills/squadron-requirements-helper/</code></td><td>Helps people write issues that pass the check.</td></tr>
                 <tr><td><code>.github/ISSUE_TEMPLATE/</code></td><td>The Feature, Technical task and Bug forms.</td></tr>
@@ -669,8 +808,9 @@
             <li><strong>The tester only protects the current issue.</strong> Nothing re-checks what earlier issues assumed unless their tests still cover it.</li>
             <li><strong>One issue at a time.</strong> The queue avoids conflicting pull requests, but a failed issue blocks the others until someone handles it.</li>
             <li><strong>No questions mid-way.</strong> Apart from at most 2 rounds of requirements questions up front, agents fill gaps with their own guesses.</li>
-            <li><strong>Capped fix loops.</strong> A pull request that still fails after 3 review fixes or 2 test fixes waits for a person, and holds the queue meanwhile.</li>
-            <li><strong>npm-oriented.</strong> Dependency installation and test setup assume an npm project; other stacks need a custom <code>SQUADRON_TEST_COMMAND</code> and may need workflow changes.</li>
+            <li><strong>Capped fix loops.</strong> A pull request that still fails after 2 review fixes or 1 test fix (by default) waits for a person, and holds the queue meanwhile.</li>
+            <li><strong>Four stacks, detected at the root.</strong> JavaScript/TypeScript, Python, C#/.NET and Java are set up automatically. A project in a subfolder needs a custom <code>SQUADRON_TEST_COMMAND</code>, and other stacks may need workflow changes.</li>
+            <li><strong>Mockups must be exported.</strong> Agents can't open Figma or other private links, nor images pasted into the issue body on github.com.</li>
           </ul>
           <p>More on this in <a href="/articles/squadron">Squadron, or why agents don't fix poor requirements</a>, and in the <a href="/squadron/findings/">findings</a> from running Squadron on a real project.</p>
         </section>
@@ -717,15 +857,23 @@
           </details>
           <details class="faq">
             <summary>Can I use a different model?</summary>
-            <p>Yes, per issue: add one of the <code>directive:use-model-…</code> labels before the issue starts, and all three agents use that model for it. The requirements check still runs on the cheapest listed model. See <a href="#directives">issue directives</a>.</p>
+            <p>Yes. Per issue, add one of the <code>directive:use-model-…</code> labels before the issue starts, and all three agents use that model for it. Per role, set <code>SQUADRON_CODER_MODEL</code>, <code>SQUADRON_REVIEWER_MODEL</code> or <code>SQUADRON_TESTER_MODEL</code>. The requirements check still runs on the cheapest listed model. See <a href="#directives">issue directives</a> and <a href="#variables">variables</a>.</p>
           </details>
           <details class="faq">
             <summary>The coder says it reached the limit. Now what?</summary>
-            <p>The pull request failed review 3 times or tests 2 times. Fix it yourself and re-apply <code>agent:reviewer</code>, or update the issue and re-apply <code>agent:coder</code> for a new budget of rounds. See <a href="#cost-limits">cost limits</a>.</p>
+            <p>The pull request failed review 2 times or tests once (or the limits you set). Fix it yourself and re-apply <code>agent:reviewer</code>, or update the issue and re-apply <code>agent:coder</code> for a new budget of rounds. See <a href="#cost-limits">cost limits</a>.</p>
           </details>
           <details class="faq">
             <summary>My project doesn't use npm.</summary>
-            <p>Set <code>SQUADRON_TEST_COMMAND</code> to your test command and <code>SQUADRON_TEST_PATHS</code> to your test file patterns. Dependency installation only runs when there's a <code>package.json</code>.</p>
+            <p>Python, C#/.NET and Java projects are detected and set up automatically: see <a href="#languages">supported languages</a>. For anything else, set <code>SQUADRON_TEST_COMMAND</code> to your test command and <code>SQUADRON_TEST_PATHS</code> to your test file patterns.</p>
+          </details>
+          <details class="faq">
+            <summary>Can the agents use my Figma mockups?</summary>
+            <p>Not from a link. Export the frames, then commit them to the repository and reference them by path, or attach them to the issue as images from Squadron Vibe. See <a href="#mockups">mockups</a>.</p>
+          </details>
+          <details class="faq">
+            <summary>Can I make a small task cheaper?</summary>
+            <p>Add <code>directive:fast-track</code>: no requirements check and no AI review, but the tests still gate the merge. See <a href="#credits">saving credits</a>.</p>
           </details>
         </section>
       </main>

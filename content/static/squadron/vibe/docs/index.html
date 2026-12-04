@@ -9,7 +9,7 @@
     <title>Docs · Squadron Vibe · by Teddy Gandon</title>
     <meta
       name="description"
-      content="Squadron Vibe documentation: install, connecting a repository, token permissions, the board, the issue overview and editor, locked issues, docs, timeline, AI Units, offline mode, backups, labels, options, deep links and limits."
+      content="Squadron Vibe documentation: install, connecting a repository, token permissions, the board, the issue overview and editor, images, locked issues, docs, timeline, AI Units and the monthly limit, offline mode, settings export, labels, options, deep links and limits."
       id="meta-description"
     />
     <link rel="canonical" href="https://teddygandon.github.io/squadron/vibe/docs/" id="meta-canonical" />
@@ -64,6 +64,7 @@
               <a href="#pipeline">Pipeline strip</a>
               <a href="#overview">Issue overview</a>
               <a href="#editor">Issue editor</a>
+              <a href="#artifacts">Images</a>
               <a href="#locked">Locked issues</a>
               <a href="#docs-view">Docs</a>
               <a href="#timeline">Timeline</a>
@@ -74,7 +75,7 @@
               <a href="#labels">Labels</a>
               <a href="#options">Options</a>
               <a href="#offline">Offline mode</a>
-              <a href="#backup">Backup</a>
+              <a href="#backup">Export settings</a>
               <a href="#sync">Sync</a>
               <a href="#deep-links">Deep links</a>
               <a href="#keyboard">Keyboard</a>
@@ -200,7 +201,7 @@
           <ul>
             <li>The columns after the queue start folded. Click a column to fold or unfold it; the app remembers it.</li>
             <li>The issue holding the pipeline has an animated border. Queued issues show their position in Squadron's queue, oldest first.</li>
-            <li>Cards show the issue type, its directives (model and cost, skip requirements check), its pull request and the current agent, and a <strong>needs answers</strong> tag when the requirements check sent it back.</li>
+            <li>Cards show the issue type, its directives (model and cost, skip requirements check, fast track), its pull request and the current agent, and a <strong>needs answers</strong> tag when the requirements check sent it back.</li>
             <li>
               The Backlog can be reordered by drag and drop, or with the arrow buttons on each card. The order is kept
               in the app only and changes nothing on GitHub. New backlog issues go last; <strong>Reset order</strong>
@@ -216,6 +217,10 @@
             Above the board: the issue holding the pipeline and its status, the queue in start order, and how many
             issues need a person, either to answer the requirements check or to retry a failure.
           </p>
+          <p>
+            With a <a href="#monthly-limit">monthly AI Units limit</a> set, the strip ends with a progress bar of the
+            month's units: mint, amber from 75%, rose at the limit. Click it to open the AI Units screen.
+          </p>
         </section>
 
         <!-- Overview -->
@@ -227,7 +232,9 @@
             <li>Actions: queue, remove from the queue, re-apply the label a failure comment names, close or reopen the issue.</li>
             <li>Squadron's comments from the issue and its pull request, latest first: requirements check, reviews, tester results, failures and queue notices.</li>
             <li>The <code>squadron/issue-&lt;n&gt;</code> pull request and the workflow runs on its branch.</li>
-            <li>The issue body and its activity: comments and label events.</li>
+            <li>The issue body, then its <a href="#artifacts">images</a>, read-only.</li>
+            <li>Its activity: comments and label events.</li>
+            <li>Its <a href="#ai-units">AI Units</a> card.</li>
           </ul>
           <p>
             The app shows no person (no assignee, author or actor), except the authors of commits not made by
@@ -247,7 +254,7 @@
             written with one of them is edited as free text.
           </p>
           <ul>
-            <li><strong>Left</strong>: the form.</li>
+            <li><strong>Left</strong>: the form, with an <strong>Artifacts</strong> block to attach <a href="#artifacts">images</a> such as mockups.</li>
             <li><strong>Right, on top</strong>: Squadron's comments on the issue and its pull request, newest first, so you can answer the requirements check point by point. Agents only read the issue body, so the answers go in the form.</li>
             <li><strong>Right, below</strong>: the repository's docs, with search. <strong>Reference</strong> adds a link to the open page in the field you edited last.</li>
           </ul>
@@ -274,6 +281,28 @@
             <li>Opening an issue never changes its Markdown: only the fields you edit are written again.</li>
             <li><strong>Show Markdown</strong>, at the end of the form, shows the whole body the agents will read, with line numbers.</li>
           </ul>
+        </section>
+
+        <!-- Images -->
+        <section id="artifacts">
+          <h2>Images</h2>
+          <p>
+            The issue editor's <strong>Artifacts</strong> block lists the issue's
+            <a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/using-artifacts-with-issues" target="_blank" rel="noopener noreferrer">artifacts</a>
+            and adds images: PNG, JPEG, GIF, WebP or SVG, up to 10 MB each, each with an artifact name and alt text.
+            Squadron's agents read these images as <a href="/squadron/docs/#mockups">mockups</a>, so you don't have to
+            commit them to the repository. Give each one a name and alt text that say which screen or state it shows.
+          </p>
+          <ul>
+            <li>Images are sent when the issue is created or saved. Each one becomes an HTML artifact on the issue whose page contains the image, created through <code>api.github.com</code> with the repository's token. There's no other upload.</li>
+            <li>If an image fails, the issue is still saved, and the notice says which image failed and why.</li>
+            <li>Images can't be added offline, in demo mode, or to an issue not yet sent to GitHub.</li>
+            <li>The <a href="#overview">issue overview</a> shows the same artifacts, read-only, after the issue body.</li>
+            <li>Artifacts of open issues are loaded at every sync; those of closed issues by <a href="#sync">Sync all</a>. GitHub has no list for a whole repository, so it takes one request per issue.</li>
+          </ul>
+          <div class="callout">
+            <p>Issue artifacts are a GitHub preview feature (API version <code>2026-03-10</code>).</p>
+          </div>
         </section>
 
         <!-- Locked -->
@@ -357,6 +386,13 @@
             Units are computed at each sync from the label events. A done issue's units are computed once and then
             kept: they're marked <strong>Final</strong>. Other issues show their units <strong>so far</strong>.
           </p>
+          <h3 id="monthly-limit">Monthly limit</h3>
+          <p>
+            In the options' <strong>AI Units</strong> tab, set a limit of AI Units per calendar month (from the 1st to
+            the last day, local time) for the current repository. The <a href="#pipeline">pipeline strip</a> then ends
+            with a progress bar (mint, amber from 75%, rose at the limit), and the AI Units screen shows the share of the
+            limit used.
+          </p>
         </section>
 
         <!-- Labels -->
@@ -375,6 +411,7 @@
                 <tr><td><span class="label label--done">status:done</span></td><td>Done</td></tr>
                 <tr><td><span class="label label--agent">agent:*</span></td><td>Coder, Reviewer, Tester</td></tr>
                 <tr><td><span class="label label--directive">directive:skip-requirements-check</span></td><td>Skip requirements check</td></tr>
+                <tr><td><span class="label label--directive">directive:fast-track</span></td><td>Fast track</td></tr>
                 <tr><td><span class="label label--directive">directive:use-model-&lt;model&gt;-cost-&lt;tier&gt;</span></td><td>The model's name and cost, for example <em>Claude Sonnet 5 · high cost</em></td></tr>
               </tbody>
             </table>
@@ -385,11 +422,13 @@
         <!-- Options -->
         <section id="options">
           <h2>Options</h2>
-          <p>The gear button, in the top bar or at the top right of the onboarding screen, opens the options:</p>
+          <p>The gear button, in the top bar or at the top right of the onboarding screen, opens the options, in four tabs: Appearance, Sync, AI Units and Settings.</p>
           <ul>
-            <li><strong>Theme</strong>: Squadron (default) or Dracula. Dracula is a darker, flat take on the Dracula palette: no background art, gradients, glows, shadows or blur.</li>
+            <li><strong>Theme</strong>: Squadron (default), Dracula or Christmas. Dracula is a darker, flat take on the Dracula palette: no background art, gradients, glows, shadows or blur. Christmas is holly red, pine green and gold on a winter night, with snow falling over the app; the flakes stay still when your system asks to reduce motion.</li>
             <li><strong>Offline</strong>: the <strong>Work offline</strong> switch. See <a href="#offline">offline mode</a>.</li>
-            <li><strong>Backup</strong>: export the app's data to a file, or import it back. See <a href="#backup">backup</a>.</li>
+            <li><strong>Sync all</strong>: reloads everything, every page of it. See <a href="#sync">sync</a>.</li>
+            <li><strong>Monthly AI Units limit</strong>: see <a href="#monthly-limit">monthly limit</a>.</li>
+            <li><strong>Export settings</strong> and <strong>Import settings…</strong>: see <a href="#backup">export settings</a>.</li>
             <li><strong>Reset Squadron Vibe</strong>: after a confirmation, forgets everything the app stored (repositories and tokens, the cache, pending changes, theme, folded columns, backlog order, timeline filter) and restarts on the onboarding screen. Nothing changes on GitHub.</li>
           </ul>
         </section>
@@ -410,6 +449,7 @@
             <li>The board shows the cached data, with a banner saying when it was last synced.</li>
             <li>New issues, edits (title, body, directives), comments, and closing or reopening are applied on screen and kept as pending changes, even if you close the app. Issues with pending changes show <strong>Pending sync</strong>; a new issue shows <strong>New</strong> until GitHub gives it a number.</li>
             <li>Queueing isn't available, nor removing an issue from the queue or retrying it, and a new issue is never created queued: starting the agents needs GitHub.</li>
+            <li>Images can't be added to an issue.</li>
             <li>Adding a repository or changing a token also needs a connection.</li>
           </ul>
           <p>
@@ -420,14 +460,16 @@
 
         <!-- Backup -->
         <section id="backup">
-          <h2>Backup</h2>
-          <p>In the options, under <strong>Backup</strong>:</p>
+          <h2>Export settings</h2>
+          <p>In the options' <strong>Settings</strong> tab, move your setup to another machine:</p>
           <ul>
-            <li><strong>Export data</strong> saves a JSON file with everything the app keeps: repositories, cached data, pending changes and preferences. Tokens are left out unless <strong>Include tokens</strong> is on.</li>
-            <li><strong>Import data…</strong> checks a backup file and shows what it contains. After a confirmation, it replaces the app's data with it and restarts. Repositories exported without their token must be added again with a token; their cached data is kept.</li>
+            <li><strong>Export settings</strong> downloads a JSON file with the repositories and the preferences: theme, work offline, monthly AI Units limit, AI Units range, folded columns and timeline filter. Tokens are included unless <strong>Include tokens</strong> is off. Cached data (issues, docs, timeline), pending changes and the backlog order are never exported.</li>
+            <li><strong>Import settings…</strong> checks a file and shows what it changes. After a confirmation, it replaces the preferences (one the file doesn't set goes back to its default), adds the file's repositories that have a token, gives repositories already in the app the file's token, and restarts.</li>
+            <li>Repositories not in the file are kept. Those in the file without a token must be added again with a token.</li>
+            <li>Files from earlier versions (preferences only, or a full backup) can still be imported: only their repositories and preferences are read.</li>
           </ul>
           <div class="callout callout--warn">
-            <p>With <strong>Include tokens</strong>, the file holds your tokens in plain text. Keep it somewhere safe, or leave the option off and enter the tokens again after importing.</p>
+            <p>With <strong>Include tokens</strong> on, the file holds your tokens in plain text. Keep it somewhere safe, or turn the option off and enter the tokens again after importing.</p>
           </div>
         </section>
 
@@ -438,6 +480,13 @@
             The board refreshes every 30 seconds while the app is visible. It uses conditional requests, so data that
             hasn't changed doesn't count against GitHub's rate limit. The sync button in the top bar shows the last
             refresh; click it to reload everything, docs included.
+          </p>
+          <p>
+            A usual sync reads only the most recent pages (500 issues and comments, 300 label events and pull requests,
+            300 commits). <strong>Sync all</strong>, in the options, reloads every page, downloads the docs and commits
+            again, loads the <a href="#artifacts">images</a> of every issue, closed ones included, and computes the
+            <a href="#ai-units">AI Units</a> of every issue again from its whole label history, done issues included.
+            It needs a connection and makes many more API calls.
           </p>
         </section>
 
@@ -484,7 +533,7 @@
             <li>The token is only sent to <code>api.github.com</code>. There's no server and no account.</li>
             <li>By default it's kept for the session only. With <strong>Remember on this device</strong>, it's stored locally so you don't enter it again.</li>
             <li>Removing a repository, or <a href="#options">resetting the app</a>, forgets its token. Revoke the token on GitHub if you no longer need it.</li>
-            <li>The <a href="#offline">offline cache</a> never holds tokens. A <a href="#backup">backup</a> only does if you turn on <strong>Include tokens</strong>, and then in plain text.</li>
+            <li>The <a href="#offline">offline cache</a> never holds tokens. A <a href="#backup">settings export</a> does, in plain text, unless you turn off <strong>Include tokens</strong>.</li>
             <li>With Contents read-only, the app can't push code, whatever it's asked to do.</li>
           </ul>
         </section>
@@ -510,7 +559,8 @@
 npm run dev      <span class="c"># http://localhost:5173</span>
 npm run build    <span class="c"># type-check and build to dist/</span>
 npm run app      <span class="c"># build and open the desktop app (Electron)</span>
-npm run dist:win <span class="c"># build the portable Windows executable</span></code></pre>
+npm run dist:win <span class="c"># build the portable Windows executable</span>
+npm run screenshots <span class="c"># capture screenshots from the demo data</span></code></pre>
           <h3 id="demo">Demo mode</h3>
           <p>
             Add <code>?demo</code> to the URL, for example <code>http://localhost:5173/?demo</code>, to open a fake
@@ -537,6 +587,10 @@ npm run dist:win <span class="c"># build the portable Windows executable</span><
           <details class="faq">
             <summary>I queued an issue and nothing happened.</summary>
             <p>Another issue is probably holding the pipeline. Yours shows its place in the queue and starts on its own. If the issue ahead has failed, retry it or close it.</p>
+          </details>
+          <details class="faq">
+            <summary>How do I give the agents a mockup?</summary>
+            <p>In the issue editor, add it as an image in the <strong>Artifacts</strong> block, with a name and alt text that say which screen it shows, then save. The agents read it like a mockup committed to the repository. See <a href="#artifacts">images</a>.</p>
           </details>
           <details class="faq">
             <summary>Some of my labels are missing.</summary>
