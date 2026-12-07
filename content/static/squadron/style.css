@@ -589,6 +589,17 @@ p { margin: 0 0 1em; }
 .docs__lead { font-size: 1.15rem; color: var(--muted); }
 
 .prose section { padding-top: 3rem; }
+/* Docs group titles (Getting started, Setup, ...) are the big headings; the section titles inside them are small labels. */
+.docs__group { margin: 4.5rem 0 0; padding-top: 3.5rem; border-top: 2px solid rgba(148, 163, 184, 0.32); font-size: 2.1rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; color: #fff; scroll-margin-top: 5rem; }
+.docs__group span { margin-right: 0.5rem; font-family: var(--mono); font-size: 0.45em; font-weight: 700; letter-spacing: 0.12em; color: var(--muted); vertical-align: middle; }
+.docs__head + .docs__group { margin-top: 2.5rem; padding-top: 0; border-top: none; }
+.docs__group + section { padding-top: 1.75rem; }
+/* Separators: a strong line above each part (.docs__group), a thin one between its subparts (sections). */
+.docs__main:has(.docs__group) section { margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid var(--line); }
+.docs__main:has(.docs__group) .docs__group + section { margin-top: 0; padding-top: 1.75rem; border-top: none; }
+.docs__main:has(.docs__group) h2 { padding-bottom: 0; margin-bottom: 0.9rem; font-family: var(--mono); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.16em; line-height: 1.4; text-transform: uppercase; color: var(--pink); }
+.docs__main:has(.docs__group) h2::after { content: none; }
+.docs__main:has(.docs__group) h3 { font-size: 1rem; }
 .prose h2 { font-size: 1.75rem; letter-spacing: -0.02em; padding-bottom: 0.5rem; margin-bottom: 1rem; position: relative; }
 .prose h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 48px; height: 3px; border-radius: 3px; background: var(--grad); background-size: 300% 100%; animation: flow 9s linear infinite; }
 .prose h3 { font-size: 1.1rem; margin-top: 1.75rem; }
