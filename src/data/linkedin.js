@@ -88,15 +88,13 @@ export const linkedinPosts = [
   },
   {
     "date": "2026-10-05",
-    "text": "✍️ Yup, I still code. As a manager, I think it's more important than ever.\n\nEvery few months, in a hallway chat or a Slack thread, someone asks me some version of the same question: do you still code? The honest answer is yes, though a lot less than I used to, and the reasons why turned out to be more interesting to me than the question itself.\n\nRead the full article here ➡️ https://lnkd.in/dzBzfjEu\n\n#InterculturalManagement #GlobalLeadership #CrossCulturalTeams #Management #Leadership #RemoteWork",
+    "text": "✍️ Yup, I still code. As a manager, I think it&#x27;s more important than ever.\n\nEvery few months, in a hallway chat or a Slack thread, someone asks me some version of the same question: do you still code? The honest answer is yes, though a lot less than I used to, and the reasons why turned out to be more interesting to me than the question itself.\n\nRead the full article here ➡️ https://lnkd.in/dzBzfjEu\n\n#InterculturalManagement #GlobalLeadership #CrossCulturalTeams #Management #Leadership #RemoteWork",
     "url": "https://www.linkedin.com/posts/teddygandon_interculturalmanagement-globalleadership-activity-7512814053262737410-6aWD",
-    "image": "https://media.licdn.com/dms/image/v2/D4D22AQHuPYydoT1Hww/feedshare-shrink_800/B4DaAGAfyEIAAc-/0/1786807188847?e=2147483647&v=beta&t=uZhc8qO02mE4aFhdLza19qMZ15LAHaL6q35b_qGSzeI",
+    "image": "https://static.licdn.com/aero-v1/sc/h/c45fy346jw096z9pbphyyhdz7",
     "reactions": {
       "total": 8,
       "types": [
-        "LIKE",
-        "PRAISE",
-        "APPRECIATION"
+        "LIKE"
       ]
     },
     "comments": 0
