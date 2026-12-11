@@ -2,6 +2,19 @@
 // never deleted, so hand-added ones are kept. Most recent first.
 export const linkedinPosts = [
   {
+    "date": "2026-12-11",
+    "text": "Clément Hussenot-Desenonges is looking for an Engineering Manager (Paris, France)!\n\nDisclaimer: click on the link, no need to send me a DM.",
+    "url": "https://www.linkedin.com/posts/teddygandon_engineering-manager-developer-experience-activity-7537159585539956737-xq9Z",
+    "image": "https://media.licdn.com/dms/image/sync/v2/D4E27AQEN43XeMlzNaQ/articleshare-shrink_480/B4EaJk1EIMKIAU-/0/1796987962181?e=2147483647&v=beta&t=DPfJumUCY4fNqJlRsMZDs8sWVG6kNI9n5zGmy-DuR6o",
+    "reactions": {
+      "total": 1,
+      "types": [
+        "LIKE"
+      ]
+    },
+    "comments": 0
+  },
+  {
     "date": "2026-11-20",
     "text": "We just wrapped up our BTech Alliance seminar at Believe in the office of Skills Agency, and my brain is full in the best way possible 🧠✨\n\nBuilding and running the Alliance, a multi-cultural engineering community, comes with plenty of priorities, but one thing was clear when planning it: I didn’t want three days of slide decks that could’ve been emails. We wanted conversations and sessions that actually hit home.\n\nA few highlights from those three days:\n\n🎮 Learning by doing: We ran an AI hackathon, built prototypes in a \"My dream agent <3\" workshop focused on daily dev pain points, and onboarded folks onto our internal engineering portal via a game where you had to explore the actual product to find the answers.\n\n⚙️ Pragmatic tech: Shifting infra design to a true FinOps mindset to keep cloud costs in check, and having honest conversations around responsible AI (confidentiality, sustainability, and safety) rather than just chasing hype.\n\n🌱 Real talk on mental health: An open, candid discussion on burnout and work-life balance, specifically framed around the reality of working in tech in India. High output shouldn't come at the cost of your health.\n\nBUT, the absolute highlight for me was bringing our engineers and Farhan Khan together in the same room for a live Q&A 🎵🎤\n\nYou can read 50+ onboarding slide decks about the music industry, but nothing beats sitting five feet away from an artist while they explain how your tech directly impacts their daily craft and livelihood. Seeing our team connect their code, tickets, and pipelines to real human beings was priceless.\n\nTime to shut the laptop and recharge for the weekend (exhaustion is hitting me as I am writing this)🔋\n\n#Believe #Engineering #MusicTech #FinOps #TeamCulture\n\n---\n\n🤝 Co-organized with Mohammed Ibrahim, Rinsin Rahim and Sachin C.\n\n🙌With Asif Peerzade, Lounis Dahmani, Mohammed Minhaj, Mohammed Yassar, Rashmi Nachankar, Sourav K, Thanuja Gowda, Prathap S S, Santhosh Shetty, Raj Kumar, Varsha Nayak, Mithun Sindhey\n\n🫶 Huge kudos to Anuja Kshatriya (she-her-hers), Clément Hussenot-Desenonges, Jonathan Jalouzot Cohen, Gabriel D. and Gaurav Sharma for the amazing talks and workshops!\n\n🙏 Many thanks to the product & engineering folks at Believe for their support, Jeanne Guillet, Flo Legendre, Aina D., Vincent Orinel, Henri BRAVARD, Julien Rougé, Gabriel Leroy, Arnaud Véronie, Nicolas Nallet, Antoine Jacoutot",
     "url": "https://www.linkedin.com/posts/teddygandon_believe-engineering-musictech-activity-7529548147992223744-hc2L",
@@ -88,13 +101,15 @@ export const linkedinPosts = [
   },
   {
     "date": "2026-10-05",
-    "text": "✍️ Yup, I still code. As a manager, I think it&#x27;s more important than ever.\n\nEvery few months, in a hallway chat or a Slack thread, someone asks me some version of the same question: do you still code? The honest answer is yes, though a lot less than I used to, and the reasons why turned out to be more interesting to me than the question itself.\n\nRead the full article here ➡️ https://lnkd.in/dzBzfjEu\n\n#InterculturalManagement #GlobalLeadership #CrossCulturalTeams #Management #Leadership #RemoteWork",
+    "text": "✍️ Yup, I still code. As a manager, I think it's more important than ever.\n\nEvery few months, in a hallway chat or a Slack thread, someone asks me some version of the same question: do you still code? The honest answer is yes, though a lot less than I used to, and the reasons why turned out to be more interesting to me than the question itself.\n\nRead the full article here ➡️ https://lnkd.in/dzBzfjEu\n\n#InterculturalManagement #GlobalLeadership #CrossCulturalTeams #Management #Leadership #RemoteWork",
     "url": "https://www.linkedin.com/posts/teddygandon_interculturalmanagement-globalleadership-activity-7512814053262737410-6aWD",
-    "image": "https://static.licdn.com/aero-v1/sc/h/c45fy346jw096z9pbphyyhdz7",
+    "image": "https://media.licdn.com/dms/image/v2/D4D22AQHuPYydoT1Hww/feedshare-shrink_800/B4DaAGAfyEIAAc-/0/1786807188847?e=2147483647&v=beta&t=uZhc8qO02mE4aFhdLza19qMZ15LAHaL6q35b_qGSzeI",
     "reactions": {
       "total": 8,
       "types": [
-        "LIKE"
+        "LIKE",
+        "PRAISE",
+        "APPRECIATION"
       ]
     },
     "comments": 0
