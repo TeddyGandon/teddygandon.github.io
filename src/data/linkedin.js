@@ -7,7 +7,7 @@ export const linkedinPosts = [
     "url": "https://www.linkedin.com/posts/teddygandon_engineering-manager-developer-experience-activity-7537159585539956737-xq9Z",
     "image": "https://media.licdn.com/dms/image/sync/v2/D4E27AQEN43XeMlzNaQ/articleshare-shrink_480/B4EaJk1EIMKIAU-/0/1796987962181?e=2147483647&v=beta&t=DPfJumUCY4fNqJlRsMZDs8sWVG6kNI9n5zGmy-DuR6o",
     "reactions": {
-      "total": 1,
+      "total": 2,
       "types": [
         "LIKE"
       ]
