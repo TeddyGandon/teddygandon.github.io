@@ -9,7 +9,11 @@ export const linkedinPosts = [
     "reactions": {
       "total": 2,
       "types": [
-        "LIKE"
+        "LIKE",
+        "EMPATHY",
+        "APPRECIATION",
+        "PRAISE",
+        "INTEREST"
       ]
     },
     "comments": 0
