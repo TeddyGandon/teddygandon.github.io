@@ -24,7 +24,8 @@ export const linkedinPosts = [
       "types": [
         "LIKE",
         "EMPATHY",
-        "PRAISE"
+        "PRAISE",
+        "APPRECIATION"
       ]
     },
     "comments": 7
