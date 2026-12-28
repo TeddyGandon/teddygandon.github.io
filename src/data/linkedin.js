@@ -53,11 +53,12 @@ export const linkedinPosts = [
     "date": "2026-11-09",
     "text": "✍️ Just like every distributed system, your team needs to be ready for scaling.\n\nAt some point, every growing team needs more managers than it has. The obvious move is to look inside the squad, find the engineer people already go to, and give them the role. I’ve done it several times, and I’ve learned that the promotion itself is the easy part. Everything that makes it work, or makes it fail, happens before the announcement and in the months after it.\n\nFull article in the comments 👇\n\n#GlobalLeadership #CrossCulturalTeams #Management #Leadership #RemoteWork",
     "url": "https://www.linkedin.com/posts/teddygandon_globalleadership-crossculturalteams-management-activity-7525435579770273792-aFi1",
-    "image": "https://static.licdn.com/aero-v1/sc/h/c45fy346jw096z9pbphyyhdz7",
+    "image": "https://media.licdn.com/dms/image/v2/D4E22AQEt5wZXXaUauA/feedshare-shrink_1280/B4EaE0TBxkI8AM-/0/1791878765901?e=2147483647&v=beta&t=RKqygQPSXLywz2rT3QAAUhV3bMbujHmR9H2ewlkyy9o",
     "reactions": {
       "total": 6,
       "types": [
-        "LIKE"
+        "LIKE",
+        "EMPATHY"
       ]
     },
     "comments": 1
